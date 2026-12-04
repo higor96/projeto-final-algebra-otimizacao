@@ -1,0 +1,129 @@
+\section{Questão 2: regressão linear, posto e mínimos quadrados}
+
+\subsection{Parte A: formulação matricial, tipo do sistema e posto}
+
+Com o termo de intercepto na primeira coluna, a matriz de design e o vetor de alvos do dataset $\cD$ são
+\[
+\mX = \begin{bmatrix}
+1 & 5{,}0 & 30{,}0 \\
+1 & 7{,}0 & 38{,}0 \\
+1 & 9{,}0 & 40{,}0 \\
+1 & 3{,}5 & 19{,}0 \\
+1 & 8{,}0 & 15{,}0 \\
+1 & 2{,}0 & 35{,}0
+\end{bmatrix} \in \R^{6 \times 3},
+\qquad
+\vy = \begin{bmatrix} 2{,}5 \\ 3{,}8 \\ 4{,}2 \\ 1{,}9 \\ 4{,}5 \\ 1{,}2 \end{bmatrix} \in \R^{6}.
+\]
+A equação de regressão exata $\mX\vw = \vy$, com $\vw = [w_0 \;\; w_1 \;\; w_2]\T$, corresponde às seis equações
+\[
+w_0 + 5 w_1 + 30 w_2 = 2{,}5, \quad
+w_0 + 7 w_1 + 38 w_2 = 3{,}8, \quad
+w_0 + 9 w_1 + 40 w_2 = 4{,}2,
+\]
+\[
+w_0 + 3{,}5 w_1 + 19 w_2 = 1{,}9, \quad
+w_0 + 8 w_1 + 15 w_2 = 4{,}5, \quad
+w_0 + 2 w_1 + 35 w_2 = 1{,}2.
+\]
+O sistema tem mais equações ($N = 6$) do que incógnitas ($d + 1 = 3$) e, por isso, é sobredeterminado.
+
+\paragraph{Postos.}
+Como $\mX$ tem três colunas, $\rk(\mX) \le 3$. O menor formado pelas três primeiras linhas é
+\[
+\det\begin{bmatrix} 1 & 5 & 30 \\ 1 & 7 & 38 \\ 1 & 9 & 40 \end{bmatrix} = \det\begin{bmatrix} 1 & 5 & 30 \\ 0 & 2 & 8 \\ 0 & 4 & 10 \end{bmatrix} = 2 \cdot 10 - 8 \cdot 4 = -12 \ne 0,
+\]
+logo $\rk(\mX) = 3$ e as colunas de $\mX$ são linearmente independentes. Na matriz aumentada, subtraindo a linha 1 das linhas 2 a 4, o menor $4 \times 4$ das quatro primeiras linhas fica
+\begin{align*}
+\det\begin{bmatrix} 1 & 5 & 30 & 2{,}5 \\ 1 & 7 & 38 & 3{,}8 \\ 1 & 9 & 40 & 4{,}2 \\ 1 & 3{,}5 & 19 & 1{,}9 \end{bmatrix}
+&= \det\begin{bmatrix} 2 & 8 & 1{,}3 \\ 4 & 10 & 1{,}7 \\ -1{,}5 & -11 & -0{,}6 \end{bmatrix} \\
+&= 2(-6 + 18{,}7) - 8(-2{,}4 + 2{,}55) + 1{,}3(-44 + 15) = -13{,}5 \ne 0,
+\end{align*}
+e portanto $\rk([\mX \mid \vy]) = 4$.
+
+\paragraph{Incompatibilidade do sistema.}
+O teorema de Rouché-Capelli diz que $\mX\vw = \vy$ tem solução se e somente se $\rk(\mX) = \rk([\mX \mid \vy])$. Aqui $3 \ne 4$, logo o sistema é incompatível.
+
+Geometricamente, $\Col(\mX)$ é um subespaço de dimensão 3 em $\R^6$, formado por todas as previsões $\mX\vw$ possíveis, e o aumento do posto significa que $\vy \notin \Col(\mX)$. Na modelagem, uma solução exata exigiria os seis pontos $(x_{i1}, x_{i2}, y_i)$ sobre um mesmo plano, o que não acontece com preços reais, que têm ruído e dependem de fatores fora do modelo.
+
+\paragraph{Coluna artificial $x_3 = 2{,}5\,x_1$.}
+Com a nova coluna, $\mX_4 = [\mathbf{1} \;\; \vx_1 \;\; \vx_2 \;\; 2{,}5\,\vx_1] \in \R^{6\times4}$. A quarta coluna é $2{,}5$ vezes a segunda, então $\Col(\mX_4) = \Col(\mX)$ e $\rk(\mX_4) = 3$, e existe um vetor não nulo no núcleo,
+\[
+\vn = [0 \;\;\; 2{,}5 \;\;\; 0 \;\;\; -1]\T, \qquad \mX_4\vn = 2{,}5\,\vx_1 - 2{,}5\,\vx_1 = \mathbf{0}.
+\]
+A matriz de Gram $\mX_4\T\mX_4$ tem o mesmo posto que $\mX_4$, porque as duas têm o mesmo núcleo. Se $\mX_4\T\mX_4\vv = \mathbf{0}$, então $\norm{\mX_4\vv}_2^2 = \vv\T\mX_4\T\mX_4\vv = 0$ e $\mX_4\vv = \mathbf{0}$, e a volta é imediata. Logo $\rk(\mX_4\T\mX_4) = 3$, e essa matriz $4 \times 4$ é singular.
+
+Esse é o caso de multicolinearidade exata. Se $\vw$ resolve as equações normais, $\vw + t\vn$ também resolve para qualquer $t$, já que $\mX_4(\vw + t\vn) = \mX_4\vw$, e só a soma $w_1 + 2{,}5\,w_3$ fica determinada. As previsões continuam únicas, porque $\hat\vy$ é a projeção de $\vy$ sobre $\Col(\mX_4) = \Col(\mX)$.
+
+\subsection{Parte B: mínimos quadrados e interpretação}
+
+As entradas de $\mX\T\mX$ são somas de produtos entre colunas. Com $\sum x_{i1} = 34{,}5$, $\sum x_{i2} = 177$, $\sum x_{i1}^2 = 235{,}25$, $\sum x_{i1}x_{i2} = 1032{,}5$, $\sum x_{i2}^2 = 5755$, $\sum y_i = 18{,}1$, $\sum x_{i1}y_i = 121{,}95$ e $\sum x_{i2}y_i = 533$, obtém-se
+\[
+\mX\T\mX = \begin{bmatrix}
+6 & 34{,}5 & 177 \\
+34{,}5 & 235{,}25 & 1032{,}5 \\
+177 & 1032{,}5 & 5755
+\end{bmatrix},
+\qquad
+\mX\T\vy = \begin{bmatrix} 18{,}1 \\ 121{,}95 \\ 533 \end{bmatrix}.
+\]
+
+\paragraph{Solução das equações normais.}
+O sistema $\mX\T\mX\hat\vw = \mX\T\vy$ foi resolvido por eliminação de Gauss na matriz aumentada. No primeiro passo, os multiplicadores são $34{,}5/6 = 5{,}75$ e $177/6 = 29{,}5$:
+\[
+\left[\begin{array}{ccc|c}
+6 & 34{,}5 & 177 & 18{,}1 \\
+34{,}5 & 235{,}25 & 1032{,}5 & 121{,}95 \\
+177 & 1032{,}5 & 5755 & 533
+\end{array}\right]
+\xrightarrow[L_3 - 29{,}5 L_1]{L_2 - 5{,}75 L_1}
+\left[\begin{array}{ccc|c}
+6 & 34{,}5 & 177 & 18{,}1 \\
+0 & 36{,}875 & 14{,}75 & 17{,}875 \\
+0 & 14{,}75 & 533{,}5 & -0{,}95
+\end{array}\right].
+\]
+Por exemplo, $235{,}25 - 5{,}75 \cdot 34{,}5 = 235{,}25 - 198{,}375 = 36{,}875$ e $533 - 29{,}5 \cdot 18{,}1 = 533 - 533{,}95 = -0{,}95$. Esse primeiro passo produz as somas centradas: $36{,}875 = \sum (x_{i1} - \bar{x}_1)^2$, $14{,}75 = \sum (x_{i1} - \bar{x}_1)(x_{i2} - \bar{x}_2)$, $533{,}5 = \sum (x_{i2} - \bar{x}_2)^2$, e assim por diante. Eliminar o intercepto é o mesmo que centrar os dados. No segundo passo o multiplicador é $14{,}75/36{,}875 = 0{,}4$:
+\[
+\xrightarrow{L_3 - 0{,}4 L_2}
+\left[\begin{array}{ccc|c}
+6 & 34{,}5 & 177 & 18{,}1 \\
+0 & 36{,}875 & 14{,}75 & 17{,}875 \\
+0 & 0 & 527{,}6 & -8{,}1
+\end{array}\right],
+\]
+com $533{,}5 - 0{,}4 \cdot 14{,}75 = 527{,}6$ e $-0{,}95 - 0{,}4 \cdot 17{,}875 = -8{,}1$. O produto dos pivôs dá $\det(\mX\T\mX) = 6 \cdot 36{,}875 \cdot 527{,}6 = 116\,731{,}5$, diferente de zero, o que confirma que a matriz é invertível. A substituição regressiva fornece
+\begin{align*}
+\hat w_2 &= \frac{-8{,}1}{527{,}6} = -\frac{81}{5276} \approx -0{,}015353, \\
+\hat w_1 &= \frac{17{,}875 - 14{,}75\,\hat w_2}{36{,}875} = \frac{17{,}875 + 0{,}226450}{36{,}875} \approx 0{,}490887, \\
+\hat w_0 &= \frac{18{,}1 - 34{,}5\,\hat w_1 - 177\,\hat w_2}{6} = \frac{18{,}1 - 16{,}935594 + 2{,}717400}{6} \approx 0{,}646968.
+\end{align*}
+Portanto $\hat\vw \approx [0{,}646968 \;\; 0{,}490887 \;\; -0{,}015353]\T$. Na interpretação, cada 10 m\textsuperscript{2} a mais de área aumentam o preço em cerca de R\$\,49 mil, e cada ano a mais de idade reduz o preço em apenas R\$\,1,5 mil.
+
+\paragraph{Ortogonalidade do resíduo.}
+Seja $\hat\ve = \vy - \mX\hat\vw$. Multiplicando por $\mX\T$ e usando as equações normais,
+\[
+\mX\T\hat\ve = \mX\T\vy - \mX\T\mX\hat\vw = \mX\T\vy - \mX\T\vy = \mathbf{0}.
+\]
+Cada entrada de $\mX\T\hat\ve$ é o produto interno entre uma coluna de $\mX$ e o resíduo, então o resíduo é ortogonal a todo o subespaço $\Col(\mX)$ (em particular, os resíduos somam zero). Numericamente,
+\[
+\hat\ve \approx (-0{,}1408;\ 0{,}3002;\ -0{,}2508;\ -0{,}1734;\ 0{,}1562;\ 0{,}1086), \qquad \norm{\hat\ve}_2^2 \approx 0{,}2391,
+\]
+e o código obteve $\norm{\mX\T\hat\ve}_\infty = 5{,}8 \cdot 10^{-14}$, bem abaixo da tolerância de $10^{-10}$.
+
+A ortogonalidade é o que caracteriza o ponto de menor distância. Para qualquer outro $\vw$, escrevendo $\vy - \mX\vw = \hat\ve + \mX(\hat\vw - \vw)$, o segundo termo pertence a $\Col(\mX)$ e é ortogonal a $\hat\ve$. Pelo teorema de Pitágoras,
+\[
+\norm{\vy - \mX\vw}_2^2 = \norm{\hat\ve}_2^2 + \norm{\mX(\hat\vw - \vw)}_2^2 \ge \norm{\hat\ve}_2^2,
+\]
+com igualdade só quando $\mX\vw = \mX\hat\vw$.
+
+\paragraph{Previsão para o ponto de consulta e comparação com o $k$-NN.}
+Para $\xnovo = [6 \;\; 20]\T$,
+\[
+\hat y_{\text{lin}} = 0{,}646968 + 0{,}490887 \cdot 6 - 0{,}015353 \cdot 20 = 0{,}646968 + 2{,}945321 - 0{,}307051 \approx 3{,}2852,
+\]
+enquanto a regressão 3-NN da Questão~1 deu $2{,}9667$, uma diferença de cerca de $0{,}32$ (R\$\,32 mil).
+
+Os mínimos quadrados são uma aproximação paramétrica global, que supõe o preço afim nos atributos e resume os seis imóveis em três números. A previsão usa todas as amostras e consegue extrapolar, mas tem viés se a relação real não for afim. O $k$-NN é não paramétrico e local, usa só os $k$ vizinhos na hora da consulta e se adapta a relações não lineares, mas depende da métrica e não extrapola.
+
+Aqui o modelo linear indica que o preço depende quase só da área, enquanto o $k$-NN escolheu os vizinhos praticamente pela idade, o que ajuda a explicar a diferença.

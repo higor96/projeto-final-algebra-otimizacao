@@ -1,0 +1,259 @@
+\section{Questão 5: convergência da descida do gradiente, condicionamento e regressão logística}
+
+\subsection{Parte A: maior descida, \texorpdfstring{$L$}{L}-suavidade e Lema da Descida}
+
+Como na Questão~4, para $\norm{\vu}_2 = 1$ Cauchy-Schwarz dá $D_\vu f(\vw) = \nabla f(\vw)\T\vu \ge -\norm{\nabla f(\vw)}_2$, com igualdade só quando $\vu$ aponta no sentido oposto ao gradiente, ou seja, em
+\[
+\vu^* = -\frac{\nabla f(\vw)}{\norm{\nabla f(\vw)}_2}.
+\]
+Um passo nessa direção com comprimento proporcional ao gradiente, $\alpha\norm{\nabla f(\vw_k)}_2$, dá a regra $\vw_{k+1} = \vw_k - \alpha\nabla f(\vw_k)$, com passos menores perto do ótimo.
+
+\paragraph{$L$-suavidade e a Hessiana.}
+Uma função diferenciável $f$ é $L$-suave (tem gradiente $L$-Lipschitz) se
+\[
+\norm{\nabla f(\vx) - \nabla f(\vy)}_2 \le L\norm{\vx - \vy}_2 \qquad \forall\, \vx, \vy \in \R^d.
+\]
+Suponha $f \in C^2$. Se $\norm{\nabla^2 f(\vz)}_2 \le L$ para todo $\vz$, então, aplicando o teorema fundamental do cálculo a $t \mapsto \nabla f(\vy + t(\vx - \vy))$,
+\[
+\begin{aligned}
+\norm{\nabla f(\vx) - \nabla f(\vy)}_2 &= \Big\lVert \int_0^1 \nabla^2 f(\vy + t(\vx - \vy))\,(\vx - \vy)\,dt \Big\rVert_2 \\
+&\le \int_0^1 \norm{\nabla^2 f(\vy + t(\vx - \vy))}_2\,\norm{\vx - \vy}_2\,dt \le L\norm{\vx - \vy}_2.
+\end{aligned}
+\]
+Na volta, se $f$ é $L$-suave, para qualquer $\vv$ temos $\nabla^2 f(\vx)\vv = \lim_{t\to0}[\nabla f(\vx + t\vv) - \nabla f(\vx)]/t$, e a norma do numerador é no máximo $Lt\norm{\vv}_2$. Logo $\norm{\nabla^2 f(\vx)\vv}_2 \le L\norm{\vv}_2$ para todo $\vv$, isto é, $\norm{\nabla^2 f(\vx)}_2 \le L$. Como, para uma matriz simétrica, a norma espectral é o maior autovalor em módulo, a $L$-suavidade equivale a
+\[
+-L\mI \preceq \nabla^2 f(\vw) \preceq L\mI \iff |\lambda_i(\nabla^2 f(\vw))| \le L \quad \forall\, i,\ \forall\, \vw.
+\]
+Quando $f$ é convexa os autovalores da Hessiana são não negativos e a condição fica $\lambda_{\max}(\nabla^2 f(\vw)) \le L$, como no enunciado.
+
+\paragraph{Majorante quadrático.}
+Seja $g(t) = f(\vx + t(\vy - \vx))$ para $t \in [0, 1]$. Pela regra da cadeia, $g'(t) = \nabla f(\vx + t(\vy - \vx))\T(\vy - \vx)$, e pelo teorema fundamental do cálculo
+\[
+f(\vy) - f(\vx) = g(1) - g(0) = \int_0^1 \nabla f(\vx + t(\vy - \vx))\T(\vy - \vx)\,dt.
+\]
+Somando e subtraindo $\nabla f(\vx)\T(\vy - \vx)$ dentro da integral,
+\[
+f(\vy) = f(\vx) + \nabla f(\vx)\T(\vy - \vx) + \int_0^1 \big[\nabla f(\vx + t(\vy - \vx)) - \nabla f(\vx)\big]\T(\vy - \vx)\,dt.
+\]
+Por Cauchy-Schwarz e pela $L$-suavidade, o integrando é no máximo
+\[
+\norm{\nabla f(\vx + t(\vy - \vx)) - \nabla f(\vx)}_2\,\norm{\vy - \vx}_2 \le L\,\norm{t(\vy - \vx)}_2\,\norm{\vy - \vx}_2 = L\,t\,\norm{\vy - \vx}_2^2.
+\]
+Integrando, $\int_0^1 Lt\norm{\vy - \vx}_2^2\,dt = \tfrac{L}{2}\norm{\vy - \vx}_2^2$, e portanto
+\[
+f(\vy) \le f(\vx) + \nabla f(\vx)\T(\vy - \vx) + \frac{L}{2}\norm{\vy - \vx}_2^2,
+\]
+como na Aula~8. O lado direito é uma parábola de curvatura $L$ que encosta em $f$ no ponto $\vx$ e fica acima dela em todo o resto.
+
+\paragraph{Lema da Descida.}
+Substituindo $\vx = \vw_k$ e $\vy = \vw_{k+1} = \vw_k - \alpha\nabla f(\vw_k)$ no majorante,
+\[
+f(\vw_{k+1}) \le f(\vw_k) - \alpha\norm{\nabla f(\vw_k)}_2^2 + \frac{L\alpha^2}{2}\norm{\nabla f(\vw_k)}_2^2 = f(\vw_k) - \alpha\Big(1 - \frac{\alpha L}{2}\Big)\norm{\nabla f(\vw_k)}_2^2.
+\]
+Com $\nabla f(\vw_k) \ne \mathbf{0}$, a cota garante $f(\vw_{k+1}) < f(\vw_k)$ se e somente se $\alpha(1 - \alpha L/2) > 0$. Sendo $\alpha > 0$, isso é o mesmo que $1 - \alpha L/2 > 0$, ou seja, $0 < \alpha < 2/L$.
+
+O decréscimo garantido é $\varphi(\alpha)\norm{\nabla f}_2^2$ com $\varphi(\alpha) = \alpha - L\alpha^2/2$, uma parábola côncava em $\alpha$. Derivando, $\varphi'(\alpha) = 1 - L\alpha = 0$ dá $\alpha^* = 1/L$, e $\varphi(1/L) = 1/L - 1/(2L) = 1/(2L)$. Com esse passo,
+\[
+f(\vw_{k+1}) \le f(\vw_k) - \frac{1}{2L}\norm{\nabla f(\vw_k)}_2^2.
+\]
+
+\subsection{Parte B: dinâmica espectral do erro e a taxa de Chebyshev}
+
+Para $f(\vw) = \tfrac{1}{2}\vw\T\mA\vw - \mathbf{b}\T\vw$ com $\mA = \mA\T \succ 0$, o gradiente é $\nabla f(\vw) = \mA\vw - \mathbf{b}$ e o minimizador satisfaz $\mA\vw^* = \mathbf{b}$. Substituindo $\mathbf{b}$, $\nabla f(\vw) = \mA(\vw - \vw^*)$, e a iteração do gradiente fica
+\[
+\vw_{k+1} = \vw_k - \alpha\mA(\vw_k - \vw^*),
+\]
+e subtraindo $\vw^*$ dos dois lados, com $\ve_k = \vw_k - \vw^*$,
+\[
+\ve_{k+1} = \ve_k - \alpha\mA\ve_k = (\mI - \alpha\mA)\,\ve_k, \qquad \ve_k = (\mI - \alpha\mA)^k\ve_0.
+\]
+
+\paragraph{Desacoplamento modal.}
+Com $\mA = \mQ\mLambda\mQ\T$ e $\mQ\mQ\T = \mI$, temos $\mI - \alpha\mA = \mQ(\mI - \alpha\mLambda)\mQ\T$. Multiplicando a recorrência por $\mQ\T$ à esquerda e definindo $\tilde\ve_k = \mQ\T\ve_k$,
+\[
+\tilde\ve_{k+1} = \mQ\T\mQ(\mI - \alpha\mLambda)\mQ\T\ve_k = (\mI - \alpha\mLambda)\,\tilde\ve_k.
+\]
+A matriz $\mI - \alpha\mLambda$ é diagonal, portanto cada componente evolui sozinha:
+\[
+\tilde e_{k+1,i} = (1 - \alpha\lambda_i)\,\tilde e_{k,i}, \qquad \tilde e_{k,i} = (1 - \alpha\lambda_i)^k\,\tilde e_{0,i}, \qquad i = 1, \ldots, d.
+\]
+
+\paragraph{Problema minimax de Chebyshev.}
+Pela ortogonalidade de $\mQ$, $\norm{\ve_k}_2 = \norm{\tilde\ve_k}_2$, e o erro é dominado pela componente que contrai mais devagar. A taxa de pior caso é $\rho(\alpha) = \max_i|1 - \alpha\lambda_i|$, e como $\lambda \mapsto |1 - \alpha\lambda|$ é convexa, esse máximo fica numa das pontas do espectro,
+\[
+\rho(\alpha) = \max\{1 - \alpha\lambda_{\min},\ \alpha\lambda_{\max} - 1\},
+\]
+e o problema é
+\[
+\min_{\alpha > 0}\ \max\{1 - \alpha\lambda_{\min},\ \alpha\lambda_{\max} - 1\}.
+\]
+A primeira reta decresce em $\alpha$ e a segunda cresce. Antes do cruzamento o máximo é a reta decrescente e depois é a crescente. Nos dois lados ele fica acima do valor no cruzamento, então o mínimo do máximo fica exatamente nele,
+\[
+1 - \alpha^*\lambda_{\min} = \alpha^*\lambda_{\max} - 1 \iff \alpha^*(\lambda_{\max} + \lambda_{\min}) = 2 \iff \alpha^* = \frac{2}{\lambda_{\max} + \lambda_{\min}}.
+\]
+A taxa ótima é o valor comum das duas retas:
+\[
+\rho^* = 1 - \frac{2\lambda_{\min}}{\lambda_{\max} + \lambda_{\min}} = \frac{\lambda_{\max} - \lambda_{\min}}{\lambda_{\max} + \lambda_{\min}} = \frac{\kappa - 1}{\kappa + 1},
+\]
+dividindo numerador e denominador por $\lambda_{\min}$ no último passo.
+
+\paragraph{Decaimento da perda.}
+Primeiro, a distância até o ótimo na perda é uma forma quadrática no erro. Usando $\mathbf{b} = \mA\vw^*$,
+\[
+f(\vw) - f(\vw^*) = \tfrac{1}{2}\vw\T\mA\vw - \vw^{*T}\mA\vw - \tfrac{1}{2}\vw^{*T}\mA\vw^* + \vw^{*T}\mA\vw^* = \tfrac{1}{2}(\vw - \vw^*)\T\mA(\vw - \vw^*).
+\]
+Então, na base modal,
+\[
+f(\vw_k) - f^* = \tfrac{1}{2}\ve_k\T\mA\ve_k = \tfrac{1}{2}\sum_i\lambda_i\,\tilde e_{k,i}^2 = \tfrac{1}{2}\sum_i\lambda_i(1 - \alpha^*\lambda_i)^{2k}\tilde e_{0,i}^2.
+\]
+Como $|1 - \alpha^*\lambda_i| \le \rho^*$ para todo $i$ e $\lambda_i > 0$,
+\[
+f(\vw_k) - f^* \le (\rho^*)^{2k}\,\tfrac{1}{2}\sum_i\lambda_i\tilde e_{0,i}^2 = (\rho^*)^{2k}\big(f(\vw_0) - f^*\big).
+\]
+O expoente $2k$ aparece porque a perda é quadrática no erro.
+
+\subsection{Parte C: mau condicionamento e padronização z-score}
+
+As curvas de nível de uma quadrática são elipses com semieixos proporcionais a $1/\sqrt{\lambda_i}$. Com $\kappa \gg 1$ elas ficam muito alongadas. O gradiente é sempre perpendicular à curva de nível, então numa elipse alongada ele aponta quase de um lado para o outro do vale, e pouco na direção do mínimo.
+
+O passo é limitado pela direção íngreme, já que pela Parte B ele precisa respeitar $\alpha < 2/\lambda_{\max}$. Nessa faixa o fator $1 - \alpha\lambda_{\max}$ costuma ser negativo, e o erro troca de sinal a cada iteração, com o iterado indo de um lado para o outro do vale. Na direção suave esse mesmo passo é pequeno demais, o fator $1 - \alpha\lambda_{\min}$ fica perto de 1 e o avanço pelo fundo é lento. Com $\kappa = 100$, mesmo o melhor passo reduz o erro só 2\% por iteração ($\rho^* = 99/101 \approx 0{,}980$).
+
+\paragraph{O z-score transforma a Hessiana em matriz de correlação.}
+Considere os dados centrados $\mX_c = \mX - \mathbf{1}\bm{\mu}\T$, as variâncias $s_j^2 = \tfrac{1}{N}\sum_n(x_{nj} - \mu_j)^2$ e $\mD = \diag(s_1^2, \ldots, s_d^2)$. A Hessiana média da perda $\tfrac{1}{2N}\norm{\mX_c\vb - \vy}_2^2$ é $\mH = \tfrac{1}{N}\mX_c\T\mX_c$, cujas entradas são
+\[
+H_{ij} = \frac{1}{N}\sum_n (x_{ni} - \mu_i)(x_{nj} - \mu_j) = \operatorname{Cov}(x_i, x_j), \qquad H_{jj} = s_j^2.
+\]
+Em particular $\diag(\mH) = \mD$. A padronização é $\tilde\mX = \mX_c\mD^{-1/2}$, cada coluna centrada dividida pelo seu desvio-padrão, e a nova Hessiana é
+\[
+\tilde\mH = \frac{1}{N}\tilde\mX\T\tilde\mX = \frac{1}{N}\mD^{-1/2}\mX_c\T\mX_c\mD^{-1/2} = \mD^{-1/2}\mH\mD^{-1/2}.
+\]
+Multiplicar à esquerda pela matriz diagonal $\mD^{-1/2}$ escala a linha $i$ por $1/s_i$, e multiplicar à direita escala a coluna $j$ por $1/s_j$:
+\[
+\tilde H_{ij} = \frac{H_{ij}}{s_is_j} = \frac{\operatorname{Cov}(x_i, x_j)}{s_is_j} = r_{ij}, \qquad \tilde H_{jj} = \frac{s_j^2}{s_j\,s_j} = 1,
+\]
+em que $r_{ij}$ é o coeficiente de correlação de Pearson. A diagonal fica toda igual a 1, e esse escalonamento que normaliza a diagonal é o pré-condicionador de Jacobi (Aula~8).
+
+\paragraph{Aplicação ao dataset $\cD$.}
+Com as somas centradas da Questão~2, $s_1^2 = 36{,}875/6 = 6{,}1458$, $s_2^2 = 533{,}5/6 = 88{,}9167$ e $\operatorname{Cov}(x_1, x_2) = 14{,}75/6 = 2{,}4583$, o que dá
+\[
+\mH = \begin{bmatrix} 6{,}1458 & 2{,}4583 \\ 2{,}4583 & 88{,}9167 \end{bmatrix}, \qquad
+r = \frac{14{,}75}{\sqrt{36{,}875 \cdot 533{,}5}} \approx 0{,}10516, \qquad
+\tilde\mH = \begin{bmatrix} 1 & 0{,}10516 \\ 0{,}10516 & 1 \end{bmatrix}.
+\]
+Para a comparação pedida, com a coluna de bias nas duas versões, nos dados brutos $2\mX\T\mX$ é o dobro da matriz da Questão~2 e seus autovalores são $0{,}8084$; $97{,}12$ e $11\,894{,}6$, o que dá
+\[
+\kappa(2\mX\T\mX) \approx \frac{11\,894{,}6}{0{,}8084} \approx 14\,714.
+\]
+Nos dados padronizados as colunas de atributos têm média zero, o que as torna ortogonais à coluna de uns, e $\tilde\mX\T\tilde\mX$ fica bloco-diagonal:
+\[
+2\tilde\mX\T\tilde\mX = 2\begin{bmatrix} N & 0 & 0 \\ 0 & N & Nr \\ 0 & Nr & N \end{bmatrix} = 12\begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & r \\ 0 & r & 1 \end{bmatrix}.
+\]
+O bloco $2\times2$ tem autovalores $1 \pm r$, logo os autovalores da matriz toda são $12$, $12(1 + r) = 13{,}262$ e $12(1 - r) = 10{,}738$, e
+\[
+\kappa(2\tilde\mX\T\tilde\mX) = \frac{1 + r}{1 - r} \approx 1{,}2350.
+\]
+O número de condição cai cerca de 12 mil vezes, porque a padronização tira a quase colinearidade entre a coluna de idade (média 29,5) e a coluna de uns e iguala as escalas. Como a correlação entre área e idade é baixa, a matriz fica quase igual à identidade, e a taxa de Chebyshev passa de $0{,}999864$ para $\rho^* = 0{,}2350/2{,}2350 = 0{,}10516$.
+
+\paragraph{Equivalência com a descida do gradiente pré-condicionada.}
+Seja $L(\vb) = \tfrac{1}{2N}\norm{\mX_c\vb - \vy}_2^2$. Nos dados padronizados o modelo é $\tilde\mX\tilde\vb = \mX_c\mD^{-1/2}\tilde\vb$, e para que as previsões coincidam os parâmetros devem satisfazer $\vb = \mD^{-1/2}\tilde\vb$. A perda no espaço padronizado é $\tilde L(\tilde\vb) = L(\mD^{-1/2}\tilde\vb)$ e, pela regra da cadeia, $\nabla\tilde L(\tilde\vb) = \mD^{-1/2}\nabla L(\vb)$. A descida do gradiente comum sobre $\tilde\vb$ é
+\[
+\tilde\vb_{k+1} = \tilde\vb_k - \alpha\,\mD^{-1/2}\nabla L(\vb_k).
+\]
+Multiplicando à esquerda por $\mD^{-1/2}$ e usando $\vb_k = \mD^{-1/2}\tilde\vb_k$:
+\[
+\vb_{k+1} = \vb_k - \alpha\,\mD^{-1}\nabla L(\vb_k),
+\]
+que é a descida do gradiente pré-condicionada no espaço original com $\mM = \mD = \diag(\mH)$, o pré-condicionador de Jacobi. Coordenada a coordenada, $\beta_{j,k+1} = \beta_{j,k} - (\alpha/s_j^2)\,[\nabla L(\vb_k)]_j$, ou seja, cada parâmetro recebe sua própria taxa de aprendizado, menor para atributos de variância grande.
+
+\subsection{Parte D: regressão logística}
+
+Com $z_n = \vw\T\vx_n$, $\hat y_n = \sigma(z_n)$ e a perda
+\[
+\cL(\vw) = -\frac{1}{N}\sum_{n=1}^N\big[c_n\ln\hat y_n + (1 - c_n)\ln(1 - \hat y_n)\big] + \lambda\norm{\vw}_2^2,
+\]
+a derivada da sigmoide é
+\[
+\sigma'(z) = \frac{d}{dz}(1 + e^{-z})^{-1} = \frac{e^{-z}}{(1 + e^{-z})^2} = \frac{1}{1 + e^{-z}}\cdot\frac{e^{-z}}{1 + e^{-z}} = \sigma(z)\big(1 - \sigma(z)\big).
+\]
+A regra da cadeia percorre $\vw \to z_n \to \hat y_n \to \cL$. A derivada da parcela $n$ da entropia cruzada em relação a $\hat y_n$ é
+\[
+\frac{\partial}{\partial\hat y_n}\Big(-c_n\ln\hat y_n - (1 - c_n)\ln(1 - \hat y_n)\Big) = -\frac{c_n}{\hat y_n} + \frac{1 - c_n}{1 - \hat y_n} = \frac{\hat y_n - c_n}{\hat y_n(1 - \hat y_n)},
+\]
+a de $\hat y_n$ em relação a $z_n$ é $\hat y_n(1 - \hat y_n)$, e o gradiente de $z_n$ em relação a $\vw$ é $\vx_n$. Multiplicando, o fator $\hat y_n(1 - \hat y_n)$ cancela e sobra $(\hat y_n - c_n)\vx_n$. Somando as $N$ parcelas, dividindo por $N$ e acrescentando o gradiente $2\lambda\vw$ do regularizador,
+\[
+\nabla_\vw\cL(\vw) = \frac{1}{N}\sum_{n=1}^N(\hat y_n - c_n)\,\vx_n + 2\lambda\vw = \frac{1}{N}\mX\T(\hat\vy - \mathbf{c}) + 2\lambda\vw.
+\]
+A forma é a mesma do gradiente dos mínimos quadrados, com o erro de previsão $\hat\vy - \mathbf{c}$ no lugar do resíduo.
+
+\paragraph{Ausência de solução fechada.}
+A condição $\nabla\cL = \mathbf{0}$ é o sistema
+\[
+\frac{1}{N}\sum_{n=1}^N\Big(\frac{1}{1 + e^{-\vw\T\vx_n}} - c_n\Big)\vx_n + 2\lambda\vw = \mathbf{0},
+\]
+em que $\vw$ aparece dentro de exponenciais, misturado com termos lineares. Nos mínimos quadrados a condição era linear, mas aqui nenhuma manipulação de matrizes isola $\vw$, e mesmo com um só parâmetro a equação não tem solução em fórmula fechada. Por isso o mínimo precisa ser encontrado por um método iterativo.
+
+\paragraph{Hessiana e convexidade.}
+Derivando o gradiente mais uma vez, a parcela $n$ dá $\partial\big[(\hat y_n - c_n)\vx_n\big]/\partial\vw\T = \vx_n\,\sigma'(z_n)\,\vx_n\T = \hat y_n(1 - \hat y_n)\,\vx_n\vx_n\T$, porque $c_n$ e $\vx_n$ são constantes. Somando e incluindo o regularizador,
+\[
+\nabla^2_\vw\cL(\vw) = \frac{1}{N}\sum_{n=1}^N\hat y_n(1 - \hat y_n)\,\vx_n\vx_n\T + 2\lambda\mI = \frac{1}{N}\mX\T\mS\mX + 2\lambda\mI,
+\]
+com $\mS = \diag\big(\hat y_1(1 - \hat y_1), \ldots, \hat y_N(1 - \hat y_N)\big)$. Diferente da regressão linear, essa Hessiana muda de ponto para ponto, porque depende de $\vw$ por meio de $\hat y_n$.
+
+Para qualquer $\vw$ finito, $\hat y_n$ fica entre 0 e 1, então $\hat y_n(1 - \hat y_n) \in (0, 1/4]$. A matriz $\mS$ é diagonal com entradas positivas, logo $\mS \succeq 0$. Para qualquer $\vv$,
+\[
+\vv\T\nabla^2\cL(\vw)\,\vv = \frac{1}{N}(\mX\vv)\T\mS(\mX\vv) + 2\lambda\norm{\vv}_2^2 = \frac{1}{N}\sum_n\hat y_n(1 - \hat y_n)(\vx_n\T\vv)^2 + 2\lambda\norm{\vv}_2^2 \ge 2\lambda\norm{\vv}_2^2,
+\]
+isto é, $\nabla^2\cL(\vw) \succeq 2\lambda\mI \succ 0$ em todo $\R^3$.
+
+Como a Hessiana é definida positiva em todo ponto, a perda é estritamente convexa. Qualquer mínimo local é global, e não pode haver dois mínimos diferentes, porque no ponto médio entre eles a perda seria menor. O mínimo existe porque o termo $\lambda\norm{\vw}_2^2$ faz a perda crescer sem limite quando $\norm{\vw}_2$ cresce.
+
+\paragraph{Classes separáveis e regularização.}
+As classes de $\cD$ são linearmente separáveis, porque a classe 1 tem áreas 9 e 8 e a classe 0 no máximo 7. Com $\bar\vw = [-7{,}5 \;\; 1 \;\; 0]\T$ nos atributos brutos, $\bar\vw\T\vx_n = x_{n1} - 7{,}5$ é positivo só na classe 1. Sem regularização, multiplicar $\bar\vw$ por um $t$ cada vez maior leva a perda para zero, mas ela nunca chega a zero, então não existe minimizador. O gradiente segue aumentando $\norm{\vw}$ para sempre, e as probabilidades vão para 0 e 1. O termo $\lambda\norm{\vw}_2^2$ cobra pelo tamanho dos pesos e impede esse crescimento. No experimento sem regularização, a norma dos pesos passa de 17 em 2000 iterações e continua subindo (Figura~\ref{fig:q5_log}, à direita).
+
+\paragraph{Treinamento.}
+Os atributos foram padronizados por z-score (variância populacional), mantendo a coluna de bias. Como $\mS \preceq \tfrac{1}{4}\mI$, a perda é $L$-suave com $L = \lambda_{\max}(\mX\T\mX)/(4N) + 2\lambda = 6{,}631/24 + 0{,}2 \approx 0{,}4763$, e com o passo $\alpha = 1/L \approx 2{,}0996$, a partir de $\vw_0 = \mathbf{0}$, o Lema da Descida garante que a perda cai em toda iteração. Depois de 2000 iterações o resultado foi
+\[
+\hat\vw \approx \begin{bmatrix} -0{,}4154 \\ 0{,}9067 \\ -0{,}2299 \end{bmatrix}, \qquad \cL(\hat\vw) \approx 0{,}49176.
+\]
+O peso da área padronizada é o maior em módulo e positivo, já que a classe 1 é a dos imóveis grandes. A acurácia no treino é de 100\% (Tabela~\ref{tab:q5_log}), e a amostra mais incerta é a 2 ($0{,}459$), que tem a maior área da classe 0.
+
+\begin{table}[H]
+\centering
+\caption{Regressão logística regularizada ($\lambda = 0{,}1$) no dataset $\cD$ padronizado.}
+\label{tab:q5_log}
+\begin{tabular}{cccccc}
+\toprule
+Amostra & Área & Idade & $c_n$ & $\hat y_n = \sigma(\hat\vw\T\vx_n)$ & Previsão \\
+\midrule
+1 & 5,0 & 30 & 0 & 0,3314 & 0 \\
+2 & 7,0 & 38 & 0 & 0,4587 & 0 \\
+3 & 9,0 & 40 & 1 & 0,6265 & 1 \\
+4 & 3,5 & 19 & 0 & 0,2724 & 0 \\
+5 & 8,0 & 15 & 1 & 0,6816 & 1 \\
+6 & 2,0 & 35 & 0 & 0,1277 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{q5_logistic}
+\caption{À esquerda, convergência linear da descida do gradiente na regressão logística com $\lambda = 0{,}1$ (as iterações seguintes ficam no nível do arredondamento e não foram mostradas). À direita, norma dos pesos com e sem regularização.}
+\label{fig:q5_log}
+\end{figure}
+
+Com o método de Newton, que usa a Hessiana deduzida acima, a norma do gradiente fica abaixo de $10^{-10}$ em 4 iterações, contra 18 da descida do gradiente com $\alpha = 1/L$. A diferença é pequena porque, depois da padronização, a Hessiana no ótimo é bem condicionada ($\kappa \approx 1{,}34$).
+
+\paragraph{Dados brutos contra padronizados.}
+Para comparar o gradiente nas duas escalas foi usada a perda de mínimos quadrados $f(\vw) = \norm{\mX\vw - \vy}_2^2$, cuja Hessiana é a $2\mX\T\mX$ da Parte C. Nessa perda as duas versões têm o mesmo ótimo $f^* = 0{,}239147$, já que $\Col(\mX) = \Col(\tilde\mX)$. Em cada caso foi usado o passo de Chebyshev da própria Hessiana, $\alpha^* = 1{,}68\cdot10^{-4}$ nos dados brutos e $\alpha^* = 1/12$ nos padronizados.
+
+Com os dados padronizados (Figura~\ref{fig:q5_cond}), $f - f^*$ ficou abaixo de $10^{-10}$ na iteração 6, acompanhando a cota $(\rho^*)^{2k}(f_0 - f^*)$ com $\rho^* = 0{,}105$. Nos dados brutos ainda restava $f - f^* = 29{,}25$ depois de 2000 iterações, de um valor inicial de $63{,}39$, o que também está dentro da cota, já que com $\rho^* = 0{,}999864$ o erro quase não diminui a cada passo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\textwidth]{q5_gd_raw_vs_standardized}
+\caption{Descida do gradiente com passo de Chebyshev na perda de mínimos quadrados, com dados brutos ($\kappa \approx 14\,714$) e padronizados ($\kappa \approx 1{,}235$). As linhas tracejadas são as cotas $(\rho^*)^{2k}(f_0 - f^*)$.}
+\label{fig:q5_cond}
+\end{figure}
+
+A mesma comparação na regressão logística dá o mesmo quadro. Nos dados brutos o passo $1/L$ fica em $\alpha \approx 0{,}0040$, e depois de 2000 iterações a perda ainda está $2{,}1\cdot10^{-4}$ acima do ótimo, com $\vw \approx (-0{,}147;\ 0{,}822;\ -0{,}181)$. A acurácia no treino continua de 100\%, mas a amostra 3 fica com probabilidade $0{,}502$, praticamente em cima da fronteira. Nos dados padronizados a perda chega a menos de $10^{-10}$ do ótimo em 9 iterações. Os valores ótimos não são iguais ($0{,}335$ nos dados brutos contra $0{,}492$), porque a penalidade $\lambda\norm{\vw}_2^2$ age sobre pesos em escalas diferentes e o problema muda.

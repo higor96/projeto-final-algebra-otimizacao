@@ -1,0 +1,200 @@
+\section{Questão 6: otimização estocástica, momento e métodos adaptativos}
+
+\subsection{Parte A: o estimador de mini-batch}
+
+Na amostragem uniforme com reposição, cada índice $i_b$ do lote é sorteado de forma independente, com probabilidade $1/N$ para cada elemento. Para um único sorteio,
+\[
+\E\big[\nabla\ell_{i_b}(\vw)\big] = \sum_{i=1}^N \frac{1}{N}\nabla\ell_i(\vw) = \nabla\cL(\vw),
+\]
+e pela linearidade da esperança
+\[
+\E\big[\vg_B(\vw)\big] = \E\Big[\frac{1}{B}\sum_{b=1}^B\nabla\ell_{i_b}(\vw)\Big] = \frac{1}{B}\sum_{b=1}^B\E\big[\nabla\ell_{i_b}(\vw)\big] = \frac{1}{B}\cdot B\cdot\nabla\cL(\vw) = \nabla\cL(\vw).
+\]
+
+\paragraph{Variância.}
+Seja $\bm{\xi}_b = \nabla\ell_{i_b}(\vw) - \nabla\cL(\vw)$ o desvio de cada amostra do lote, com $\E[\bm{\xi}_b] = \mathbf{0}$ e $\E\norm{\bm{\xi}_b}_2^2 = \sigma^2$ (a variância total, soma das variâncias das coordenadas). Então $\vg_B - \nabla\cL = \tfrac{1}{B}\sum_b\bm{\xi}_b$ e
+\[
+\Var(\vg_B) = \E\Big\lVert\frac{1}{B}\sum_{b=1}^B\bm{\xi}_b\Big\rVert_2^2 = \frac{1}{B^2}\sum_{b=1}^B\sum_{b'=1}^B\E\big[\bm{\xi}_b\T\bm{\xi}_{b'}\big].
+\]
+Para $b \ne b'$ os sorteios são independentes, logo $\E[\bm{\xi}_b\T\bm{\xi}_{b'}] = \E[\bm{\xi}_b]\T\E[\bm{\xi}_{b'}] = 0$, e sobram os $B$ termos da diagonal, cada um igual a $\sigma^2$,
+\[
+\Var(\vg_B) = \frac{1}{B^2}\cdot B\,\sigma^2 = \frac{\sigma^2}{B}.
+\]
+
+\paragraph{O compromisso no tamanho do lote.}
+O custo de calcular $\vg_B$ cresce linearmente com $B$, mas o desvio-padrão do ruído cai só com $1/\sqrt{B}$. Dobrar o lote dobra o custo e reduz o ruído por um fator $\sqrt{2} \approx 1{,}41$. Com o mesmo número de avaliações de gradiente, lotes pequenos fazem mais atualizações, o que costuma compensar no começo do treino, quando o gradiente é grande perto do ruído. Em GPU o lote é processado em paralelo, e enquanto ele cabe na memória o tempo por iteração quase não muda com $B$. Por isso $B$ costuma ser escolhido perto do ponto em que o hardware satura (Aula~10).
+
+\subsection{Parte B: aproximação estocástica e as condições de Robbins-Monro}
+
+As condições de Robbins-Monro (Aula~10) para a sequência de passos são
+\[
+\sum_{t=1}^{\infty}\alpha_t = \infty \qquad\text{e}\qquad \sum_{t=1}^{\infty}\alpha_t^2 < \infty.
+\]
+Para entender cada uma, considere o caso escalar $\ell(w) = \tfrac{\lambda}{2}(w - w^*)^2$ com gradiente ruidoso $\lambda(w_t - w^*) + \xi_t$, em que $\xi_t$ tem média zero e variância $\sigma^2$. Com $e_t = w_t - w^*$, a iteração é
+\[
+e_{t+1} = (1 - \alpha_t\lambda)\,e_t - \alpha_t\xi_t.
+\]
+
+\paragraph{Divergência de $\sum\alpha_t$.}
+Ignorando o ruído, $e_T = e_1\prod_{t<T}(1 - \alpha_t\lambda)$. Se a soma $S = \sum\alpha_t$ for finita, então $\alpha_t \to 0$ e, a partir de algum $t$, $\alpha_t\lambda \le 1/2$. Nessa faixa vale $\ln(1 - x) \ge -2x$, logo o produto dos fatores daí em diante é $\exp\big(\sum\ln(1 - \alpha_t\lambda)\big) \ge e^{-2\lambda S} > 0$, e o erro nunca chega a zero. Na prática, a distância que o algoritmo consegue percorrer é limitada, e se o ponto inicial estiver longe ele para antes do ótimo.
+
+\paragraph{Convergência de $\sum\alpha_t^2$.}
+Tomando a variância na recorrência, como $\xi_t$ é independente de $e_t$,
+\[
+\Var(e_{t+1}) = (1 - \alpha_t\lambda)^2\Var(e_t) + \alpha_t^2\sigma^2.
+\]
+Cada passo injeta $\alpha_t^2\sigma^2$ de variância nova. Com passo constante $\alpha$ ela converge para o ponto fixo de $v = (1 - \alpha\lambda)^2 v + \alpha^2\sigma^2$, que é $v = \alpha\sigma^2/(\lambda(2 - \alpha\lambda)) > 0$, e o iterado fica oscilando numa bola de ruído em torno de $w^*$. Para essa bola encolher até um ponto, a variância total injetada, $\sigma^2\sum_t\alpha_t^2$, precisa ser finita. As duas condições juntas garantem $w_t \to w^*$ quase certamente.
+
+\paragraph{Lei de potência $\alpha_t = \alpha_0/t^\gamma$.}
+Pela série $p$ (pelo teste da integral, $\int_1^\infty x^{-p}\,dx$ converge se e só se $p > 1$),
+\[
+\sum_t\frac{\alpha_0}{t^\gamma} = \infty \iff \gamma \le 1, \qquad
+\sum_t\frac{\alpha_0^2}{t^{2\gamma}} < \infty \iff 2\gamma > 1 \iff \gamma > \tfrac{1}{2}.
+\]
+As duas condições valem juntas se e somente se $\gamma \in (\tfrac{1}{2}, 1]$. Com $\gamma \le 1/2$ o ruído não se extingue, e com $\gamma > 1$ os passos encolhem rápido demais. O cronograma $\alpha_t = \alpha_0/(1 + \gamma t)$ usado na Parte E se comporta como $1/t$ para $t$ grande e satisfaz as duas.
+
+\subsection{Parte C: momento de Polyak e de Nesterov}
+
+Como $\vv_t = \vw_{t-1} - \vw_t$, o método de Polyak pode ser reescrito só em termos de $\vw$,
+\[
+\vw_{t+1} = \vw_t - \alpha\nabla f(\vw_t) + \beta(\vw_t - \vw_{t-1}).
+\]
+Essa recorrência é uma versão discreta do movimento de uma bola de massa $m$ rolando sobre a superfície $f$ com atrito viscoso de coeficiente $c$, $m\ddot\vw + c\dot\vw = -\nabla f(\vw)$ (Aula~12). Trocando a aceleração por uma diferença central e a velocidade por uma diferença progressiva, com passo $h$,
+\[
+m\,\frac{\vw_{t+1} - 2\vw_t + \vw_{t-1}}{h^2} + c\,\frac{\vw_{t+1} - \vw_t}{h} = -\nabla f(\vw_t).
+\]
+Isolando $\vw_{t+1}$,
+\[
+\vw_{t+1} = \vw_t - \frac{h^2}{m + ch}\nabla f(\vw_t) + \frac{m}{m + ch}(\vw_t - \vw_{t-1}),
+\]
+que é o método de Polyak com $\alpha = h^2/(m + ch)$ e $\beta = m/(m + ch)$. Nessa leitura, $\vv$ é a velocidade da bola (com sinal trocado) e $\beta$ é a fração da velocidade que sobra depois do atrito em cada passo. Com $\beta$ perto de 0 o método volta a ser a descida do gradiente, e com $\beta$ perto de 1 quase não há atrito e a bola demora a parar quando a inclinação muda de sentido.
+
+\paragraph{Média móvel dos gradientes.}
+Desenrolando a recorrência a partir de $\vv_0 = \mathbf{0}$,
+\[
+\vv_{t+1} = \alpha\sum_{i=0}^{t}\beta^{t-i}\,\nabla f(\vw_i),
+\]
+que é uma média móvel exponencial dos gradientes passados. Numa coordenada ao longo do fundo do vale o gradiente é aproximadamente constante, $g_i = g$, e
+\[
+v_{t+1} = \alpha g\sum_{j=0}^{t}\beta^j \;\longrightarrow\; \frac{\alpha}{1 - \beta}\,g,
+\]
+e o passo efetivo nessa direção fica $1/(1 - \beta)$ vezes maior, 10 vezes para $\beta = 0{,}9$. Numa coordenada transversal o iterado pula de uma parede para a outra e o gradiente alterna de sinal, $g_i = (-1)^i a$. Nesse caso
+\[
+v_{t+1} = \alpha a\sum_{i=0}^{t}\beta^{t-i}(-1)^i = \alpha a\,(-1)^t\sum_{j=0}^{t}(-\beta)^j \;\longrightarrow\; (-1)^t\,\frac{\alpha}{1 + \beta}\,a,
+\]
+e o passo efetivo cai para $1/(1 + \beta) \approx 0{,}53$ do original, porque termos consecutivos de sinais opostos se cancelam parcialmente.
+
+\paragraph{Gradiente no ponto antecipado.}
+No NAG (Aula~12) o gradiente é calculado em $\vw_t - \beta\vv_t$, o ponto para onde o momento levaria o iterado sozinho. Em uma quadrática com Hessiana $\mH$,
+\[
+\nabla f(\vw_t - \beta\vv_t) = \nabla f(\vw_t) - \beta\mH\vv_t = \nabla f(\vw_t) + \beta\mH(\vw_t - \vw_{t-1}),
+\]
+de modo que o NAG é o Polyak mais um termo $-\alpha\beta\mH(\vw_t - \vw_{t-1})$. Esse termo é contrário à velocidade e proporcional à curvatura, então freia mais nas direções íngremes, onde o risco de passar do mínimo é maior, e quase nada nas direções suaves.
+
+\subsection{Parte D: RMSProp e Adam}
+
+As equações do RMSProp (Aula~11) são
+\[
+\vv_t = \beta_2\vv_{t-1} + (1 - \beta_2)\,\vg_t\odot\vg_t, \qquad
+\vw_{t+1} = \vw_t - \frac{\alpha}{\sqrt{\vv_t} + \epsilon}\odot\vg_t,
+\]
+com raiz e divisão feitas coordenada a coordenada. O vetor $\vv_t$ é uma média do quadrado do gradiente nas últimas $1/(1 - \beta_2)$ iterações, mais ou menos, então $\sqrt{v_{t,i}}$ mede o tamanho típico do gradiente na coordenada $i$. Dividindo por ele, o deslocamento em cada coordenada fica da ordem de $\alpha$, com passo efetivo pequeno onde o gradiente é grande e vice-versa. Em forma de matriz, a atualização é $\vw_{t+1} = \vw_t - \alpha\mathbf{P}_t^{-1}\vg_t$ com $\mathbf{P}_t = \diag(\sqrt{\vv_t} + \epsilon)$, uma descida pré-condicionada com uma matriz diagonal calculada só com os gradientes.
+
+Numa quadrática diagonal, com $g_i = \lambda_iw_i$, a divisão por $\sqrt{v_i}$ cancela o fator $\lambda_i$, que é o efeito do pré-condicionador $\mH^{-1} = \diag(1/\lambda_i)$ do método de Newton, só que estimado com os próprios gradientes.
+
+\paragraph{Recorrências do Adam.}
+O Adam (Aula~12) combina o momento (primeiro momento) com a escala do RMSProp (segundo momento não centrado),
+\[
+\vm_t = \beta_1\vm_{t-1} + (1 - \beta_1)\,\vg_t, \qquad
+\vv_t = \beta_2\vv_{t-1} + (1 - \beta_2)\,\vg_t\odot\vg_t.
+\]
+
+Por indução em $t$. Para $t = 1$, com $\vm_0 = \mathbf{0}$, $\vm_1 = (1 - \beta_1)\vg_1$, que é a fórmula com um único termo. Supondo $\vm_{t-1} = (1 - \beta_1)\sum_{i=1}^{t-1}\beta_1^{t-1-i}\vg_i$,
+\[
+\vm_t = \beta_1(1 - \beta_1)\sum_{i=1}^{t-1}\beta_1^{t-1-i}\vg_i + (1 - \beta_1)\vg_t = (1 - \beta_1)\Big[\sum_{i=1}^{t-1}\beta_1^{t-i}\vg_i + \beta_1^0\vg_t\Big] = (1 - \beta_1)\sum_{i=1}^{t}\beta_1^{t-i}\vg_i.
+\]
+
+\paragraph{Viés de inicialização.}
+Tomando a esperança e usando $\E[\vg_i] \approx \E[\vg_t]$,
+\[
+\E[\vm_t] = (1 - \beta_1)\sum_{i=1}^{t}\beta_1^{t-i}\,\E[\vg_t] = \E[\vg_t]\,(1 - \beta_1)\sum_{j=0}^{t-1}\beta_1^j = \E[\vg_t]\,(1 - \beta_1)\frac{1 - \beta_1^t}{1 - \beta_1} = \E[\vg_t]\,(1 - \beta_1^t),
+\]
+pela soma da progressão geométrica. Ou seja, no começo $\vm_t$ é menor do que deveria, porque uma fração $\beta_1^t$ do peso ficou com o $\vm_0 = \mathbf{0}$ inicial. O mesmo cálculo dá $\E[\vv_t] \approx \E[\vg_t\odot\vg_t](1 - \beta_2^t)$, e com $\beta_2 = 0{,}999$ esse viés dura muito mais. Sem correção, na primeira iteração $\vm_1 = 0{,}1\,\vg_1$ e $\sqrt{\vv_1} = \sqrt{0{,}001}\,|\vg_1| \approx 0{,}032\,|\vg_1|$, e o passo seria cerca de $3{,}2\alpha$. As correções
+\[
+\hat\vm_t = \frac{\vm_t}{1 - \beta_1^t}, \qquad \hat\vv_t = \frac{\vv_t}{1 - \beta_2^t}
+\]
+tornam os dois estimadores não viesados e, na primeira iteração, dão $\hat\vm_1 = \vg_1$ e $\hat\vv_1 = \vg_1\odot\vg_1$, isto é, um passo de tamanho $\alpha$ em cada coordenada. A regra final é
+\[
+\vw_{t+1} = \vw_t - \alpha\,\frac{\hat\vm_t}{\sqrt{\hat\vv_t} + \epsilon}.
+\]
+
+\subsection{Parte E: validação numérica}
+
+\paragraph{SGD com mini-batch no dataset $\cD$.}
+A perda usada foi $\cL(\vw) = \tfrac{1}{N}\sum_i(\tilde\vx_i\T\vw - y_i)^2$, com atributos padronizados e coluna de bias, cuja solução pelas equações normais é $\vw^* = (3{,}0167;\ 1{,}2169;\ -0{,}1448)$. O SGD partiu de $\vw_0 = \mathbf{0}$ com $\alpha_t = 0{,}1/(1 + 0{,}01\,t)$, em que $t$ conta as atualizações. Em cada época os dados foram embaralhados e divididos em lotes de tamanho $B \in \{1, 2, 6\}$, o que dá 6, 3 e 1 atualizações por época, todas com o mesmo custo total de 6 gradientes individuais. O treino foi repetido 50 vezes a partir de uma semente fixa, e o resultado está na Tabela~\ref{tab:q6_sgd} e na Figura~\ref{fig:q6_sgd}.
+
+\begin{table}[H]
+\centering
+\caption{SGD após 200 épocas, 50 execuções.}
+\label{tab:q6_sgd}
+\begin{tabular}{cccc}
+\toprule
+$B$ & Atualizações & Mediana de $\norm{\vw - \vw^*}_2$ & Máximo de $\norm{\vw - \vw^*}_2$ \\
+\midrule
+1 & 1200 & $1{,}20\cdot10^{-3}$ & $2{,}65\cdot10^{-3}$ \\
+2 & 600 & $1{,}02\cdot10^{-3}$ & $2{,}30\cdot10^{-3}$ \\
+6 & 200 & $8{,}3\cdot10^{-10}$ & $8{,}3\cdot10^{-10}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{q6_sgd_minibatch}
+\caption{À esquerda, distância até a solução das equações normais por época (mediana e faixa entre os percentis 10 e 90). À direita, trajetória de uma execução no plano dos dois pesos dos atributos, registrada no fim de cada época.}
+\label{fig:q6_sgd}
+\end{figure}
+
+Até a época 30, mais ou menos, os lotes pequenos ganham, porque com o mesmo custo $B = 1$ faz seis atualizações enquanto $B = 6$ faz uma. Depois o comportamento se inverte. Com $B = 6$ o lote é o dataset inteiro, a variância é zero e o método vira a descida do gradiente, com o mesmo resultado em todas as execuções. Com $B = 1$ e $B = 2$ o erro fica perto de $10^{-3}$, com as execuções espalhadas numa faixa larga. Essa é a bola de ruído da Parte B, que encolhe devagar porque o passo cai como $1/t$. Entre $B = 1$ e $B = 2$ a diferença final é pequena, já que a variância cai só pela metade.
+
+\paragraph{Métodos na quadrática mal condicionada.}
+Para $f(w_1, w_2) = \tfrac{1}{2}(100w_1^2 + w_2^2)$, com $\vw_0 = (10, 10)$ e critério de parada $\norm{\vw_t}_2 < 10^{-6}$, o passo de Chebyshev é $\alpha^* = 2/101$ e os fatores das duas direções são $1 - 200/101 = -99/101$ e $1 - 2/101 = 99/101$. Os dois têm módulo $99/101$, logo $\norm{\vw_t}_2 = (99/101)^t\,10\sqrt{2}$ exatamente, e o critério é atingido quando $t > \ln(10^{-6}/(10\sqrt{2}))/\ln(99/101) \approx 823{,}2$, ou seja, em $t = 824$, que foi o valor obtido pelo código. A Tabela~\ref{tab:q6_metodos} e a Figura~\ref{fig:q6_metodos} mostram o resultado dos quatro métodos.
+
+\begin{table}[H]
+\centering
+\caption{Iterações até $\norm{\vw_t}_2 < 10^{-6}$ na quadrática com $\kappa = 100$. Parâmetros: GD com $\alpha^* = 2/101$; Polyak e Nesterov com $\alpha = 0{,}01$ e $\beta = 0{,}9$; Adam com $\alpha = 0{,}1$, $\beta_1 = 0{,}9$, $\beta_2 = 0{,}999$ e $\epsilon = 10^{-8}$.}
+\label{tab:q6_metodos}
+\begin{tabular}{lccp{6.2cm}}
+\toprule
+Método & Iterações & Trocas de sinal de $w_1$ & Padrão observado \\
+\midrule
+GD (Chebyshev) & 824 & 824 & ziguezague entre as paredes, avanço lento pelo fundo \\
+Polyak & 302 & 104 & arcos largos que passam do fundo e voltam \\
+Nesterov & 209 & 0 & $w_1$ zera no primeiro passo, depois segue pelo fundo \\
+Adam & 353 & 1 & segue a diagonal, cruza a origem e a norma volta a subir \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{q6_methods_quadratic}
+\caption{À esquerda, as 120 primeiras iterações de cada método sobre as curvas de nível. À direita, $\norm{\vw_t}_2$ até o critério de parada (linha pontilhada).}
+\label{fig:q6_metodos}
+\end{figure}
+
+Os padrões da tabela saem dos polinômios característicos de cada método. Eliminando $v$ das recorrências numa direção de curvatura $\lambda$ (no NAG, com a mesma matriz de transição $2 \times 2$ da Aula~12), ficam
+\[
+\text{Polyak: } z^2 - (1 + \beta - \alpha\lambda)\,z + \beta = 0, \qquad
+\text{NAG: } z^2 - (1 + \beta)(1 - \alpha\lambda)\,z + \beta(1 - \alpha\lambda) = 0,
+\]
+com $\alpha\lambda = 1$ na direção rígida e $\alpha\lambda = 0{,}01$ na suave. O módulo das raízes diz quanto o erro encolhe por passo, e raízes complexas indicam oscilação. No gradiente, como $1 - \alpha^*\cdot100 < 0$, o erro em $w_1$ troca de sinal a cada iteração, e $w_2$ encolhe só 2\% por passo. No Polyak as raízes são complexas, com módulo $\sqrt{0{,}9} \approx 0{,}949$ nas duas direções, então o erro cai mais rápido que no gradiente, mas oscila. No NAG o polinômio da direção rígida vira $z^2 = 0$, e $w_1$ vai a zero no primeiro passo e fica lá. Na direção suave o módulo é $\sqrt{0{,}891} \approx 0{,}944$. No Adam, como as duas coordenadas começam iguais, $m_{t,i}$ e $\sqrt{v_{t,i}}$ são proporcionais a $\lambda_i$, e esse fator se cancela. O passo fica igual nas duas direções, como se $\kappa = 1$ (Parte D).
+
+\paragraph{Adam contra o método de Newton.}
+O método de Newton (Aula~11) atinge o mínimo em uma iteração. Para $f = \tfrac{1}{2}\vw\T\mH\vw$ com $\mH = \diag(100, 1)$, o gradiente é $\mH\vw$ e a Hessiana é $\mH$, o que dá
+\[
+\vw_1 = \vw_0 - \mH^{-1}\mH\vw_0 = \mathbf{0}.
+\]
+Isso vale para qualquer quadrática, porque o passo de Newton minimiza a aproximação de Taylor de segunda ordem de $f$ em torno de $\vw_t$, e numa quadrática essa aproximação é a própria função. O número de condição não aparece porque multiplicar o gradiente por $\mH^{-1}$ equivale a trabalhar na variável $\mathbf{u} = \mH^{1/2}\vw$, em que a função vira $\tfrac{1}{2}\norm{\mathbf{u}}^2$ e todas as direções têm a mesma curvatura ($\kappa = 1$).
+
+O Adam precisa de 353 iterações para chegar à tolerância e, com passo constante, nem chega a convergir. Perto do mínimo o gradiente fica muito pequeno, o passo efetivo $\alpha/(\sqrt{\hat v_t} + \epsilon)$ cresce até a iteração ficar instável, e a norma volta a subir em surtos (perto da iteração 14 mil ela volta à ordem de $10^{-1}$).

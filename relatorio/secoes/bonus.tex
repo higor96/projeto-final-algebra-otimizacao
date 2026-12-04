@@ -1,0 +1,103 @@
+\section{Questão bônus: otimização não suave, operadores proximais e ISTA/FISTA}
+
+O problema é $\min_\vw F(\vw) = f(\vw) + g(\vw)$, com $f(\vw) = \tfrac{1}{2}\norm{\mX\vw - \vy}_2^2$ diferenciável e $g(\vw) = \lambda\norm{\vw}_1$, a penalidade do Lasso (Aula~14), convexa mas não diferenciável onde alguma coordenada é zero.
+
+\subsection{Subgradientes e condições de otimalidade}
+
+Seja $h: \R^d \to \R$ convexa. Um vetor $\vg$ é subgradiente de $h$ em $\vx$ se
+\[
+h(\vy) \ge h(\vx) + \vg\T(\vy - \vx) \qquad \forall\,\vy \in \R^d,
+\]
+ou seja, se o hiperplano que passa por $(\vx, h(\vx))$ com inclinação $\vg$ fica inteiro abaixo do gráfico de $h$. O subdiferencial $\partial h(\vx)$ é o conjunto de todos esses vetores. Onde $h$ é diferenciável, $\partial h(\vx) = \{\nabla h(\vx)\}$, e num bico do gráfico há vários vetores que servem.
+
+\paragraph{Subdiferencial do valor absoluto.}
+Para $x > 0$, a função $|x|$ coincide com $x$ numa vizinhança, é diferenciável e $\partial|x| = \{1\}$. Para $x < 0$, pelo mesmo motivo, $\partial|x| = \{-1\}$. Em $x = 0$, $g$ é subgradiente se e somente se $|y| \ge 0 + g\,y$ para todo $y$. Tomando $y > 0$ isso exige $g \le 1$, e tomando $y < 0$ exige $g \ge -1$; reciprocamente, se $|g| \le 1$ então $g\,y \le |g||y| \le |y|$. Logo
+\[
+\partial|x| = \begin{cases} \{1\}, & x > 0, \\ [-1, 1], & x = 0, \\ \{-1\}, & x < 0. \end{cases}
+\]
+Como $\norm{\vw}_1 = \sum_i|w_i|$ é uma soma de termos que dependem cada um de uma só coordenada, $\partial\norm{\vw}_1$ é formado, coordenada a coordenada, por esses conjuntos.
+
+\paragraph{Condição de otimalidade.}
+Para $F = f + g$ convexa, com $f$ diferenciável, $\vw^*$ é minimizador global se e somente se
+\[
+\mathbf{0} \in \nabla f(\vw^*) + \partial g(\vw^*).
+\]
+Ela vem da regra de Fermat (Aula~14). Pela definição de subgradiente com $\vg = \mathbf{0}$, $\vw^*$ minimiza $F$ exatamente quando $\mathbf{0} \in \partial F(\vw^*)$, e como $f$ é diferenciável, $\partial F = \nabla f + \partial g$. Para o Lasso, com $\nabla f = \mX\T(\mX\vw - \vy)$, a condição fica, coordenada a coordenada,
+\[
+[\mX\T(\mX\vw^* - \vy)]_j = -\lambda\sign(w_j^*) \;\text{ se } w_j^* \ne 0, \qquad
+\big|[\mX\T(\mX\vw^* - \vy)]_j\big| \le \lambda \;\text{ se } w_j^* = 0.
+\]
+
+\subsection{Operador proximal e soft-thresholding}
+
+O operador proximal de $g$ com passo $\gamma > 0$ é
+\[
+\prox_{\gamma g}(\vv) = \argmin_{\vw}\Big\{ g(\vw) + \frac{1}{2\gamma}\norm{\vw - \vv}_2^2 \Big\}.
+\]
+Ele procura um ponto com $g$ pequeno que não se afaste muito de $\vv$. A função dentro do argmin é estritamente convexa por causa do termo quadrático, então o minimizador existe e é único. Para $g = \lambda\norm{\cdot}_1$,
+\[
+\lambda\norm{\vw}_1 + \frac{1}{2\gamma}\norm{\vw - \vv}_2^2 = \sum_{i=1}^d\Big[\lambda|w_i| + \frac{1}{2\gamma}(w_i - v_i)^2\Big],
+\]
+e como cada parcela depende de uma única coordenada, o problema se desacopla em $d$ problemas escalares $\min_{w}\varphi(w) = \lambda|w| + \tfrac{1}{2\gamma}(w - v)^2$.
+
+\paragraph{Solução de cada problema escalar.}
+Pela condição de otimalidade, $0 \in \lambda\,\partial|w| + (w - v)/\gamma$. Há três casos.
+Se a solução tem $w > 0$, então $\lambda + (w - v)/\gamma = 0$, ou seja, $w = v - \gamma\lambda$, o que só é consistente se $v > \gamma\lambda$.
+Se $w < 0$, então $-\lambda + (w - v)/\gamma = 0$, ou seja, $w = v + \gamma\lambda$, consistente só se $v < -\gamma\lambda$.
+Se $w = 0$, a condição é $0 \in [-\lambda, \lambda] - v/\gamma$, isto é, $|v| \le \gamma\lambda$.
+Os três casos cobrem todos os valores de $v$ sem sobreposição, e juntando-os chega-se ao soft-thresholding da Aula~14,
+\[
+\mathcal{S}_{\gamma\lambda}(v) = \begin{cases} v - \gamma\lambda, & v > \gamma\lambda, \\ 0, & |v| \le \gamma\lambda, \\ v + \gamma\lambda, & v < -\gamma\lambda, \end{cases}
+\;=\; \sign(v)\max(|v| - \gamma\lambda,\ 0).
+\]
+
+\paragraph{Esparsidade.}
+Pelo terceiro caso, $\mathcal{S}_{\gamma\lambda}(v) = 0$ para todo $|v| \le \gamma\lambda$, ou seja, uma faixa inteira de valores vai exatamente para zero. Isso vem do bico de $|w|$ na origem, onde o subdiferencial $[-\lambda, \lambda]$ compensa qualquer gradiente da parte quadrática com módulo até $\lambda$. Com a penalidade $\tfrac{\mu}{2}w^2$, derivando $\tfrac{\mu}{2}w^2 + \tfrac{1}{2\gamma}(w - v)^2$ chega-se a $w = v/(1 + \gamma\mu)$, que só é zero se $v = 0$. A $\ell_2$ apenas divide cada coeficiente por um fator, enquanto a $\ell_1$ subtrai a mesma quantidade de todos e zera os pequenos, o que na prática é uma seleção automática de atributos.
+
+\subsection{ISTA e FISTA}
+
+O gradiente de $f$ é $\nabla f(\vw) = \mX\T(\mX\vw - \vy)$ e a Hessiana é $\mX\T\mX$, constante. Pela Questão~5, $f$ é $L_f$-suave com $L_f = \lambda_{\max}(\mX\T\mX)$ e vale o majorante quadrático em torno do iterado atual:
+\[
+f(\vw) \le f(\vw_t) + \nabla f(\vw_t)\T(\vw - \vw_t) + \frac{L_f}{2}\norm{\vw - \vw_t}_2^2 =: Q(\vw;\vw_t).
+\]
+A ideia do ISTA (Aula~14) é minimizar o majorante mais a parte não suave, que é mantida exata. Completando o quadrado,
+\[
+Q(\vw;\vw_t) = \frac{L_f}{2}\Big\lVert\vw - \Big(\vw_t - \frac{1}{L_f}\nabla f(\vw_t)\Big)\Big\rVert_2^2 + \text{const},
+\]
+em que a constante não depende de $\vw$. Então
+\[
+\vw_{t+1} = \argmin_\vw\Big\{ g(\vw) + \frac{L_f}{2}\norm{\vw - \mathbf{u}_t}_2^2 \Big\} = \prox_{g/L_f}(\mathbf{u}_t), \qquad \mathbf{u}_t = \vw_t - \frac{1}{L_f}\nabla f(\vw_t),
+\]
+que é a definição do proximal com $\gamma = 1/L_f$. Pela seção anterior esse proximal é o soft-thresholding com limiar $\lambda/L_f$, e a iteração fica
+\[
+\vw_{t+1} = \mathcal{S}_{\lambda/L_f}\Big(\vw_t - \frac{1}{L_f}\mX\T(\mX\vw_t - \vy)\Big).
+\]
+Na prática é um passo de gradiente na parte suave seguido de um encolhimento na parte não suave. Para $f$ convexa a taxa é $F(\vw_t) - F^* = O(1/t)$ (Aula~14).
+
+\paragraph{FISTA.}
+O FISTA (Aula~14) aplica a ideia do momento de Nesterov aos passos proximais, avaliando o operador num ponto extrapolado na direção do último deslocamento,
+\[
+\vw_{t} = \mathcal{S}_{\lambda/L_f}\Big(\vz_t - \frac{1}{L_f}\nabla f(\vz_t)\Big), \qquad
+s_{t+1} = \frac{1 + \sqrt{1 + 4s_t^2}}{2}, \qquad
+\vz_{t+1} = \vw_t + \frac{s_t - 1}{s_{t+1}}(\vw_t - \vw_{t-1}),
+\]
+com $s_1 = 1$ e $\vz_1 = \vw_0$. O peso do momento $(s_t - 1)/s_{t+1}$ começa em zero e cresce para perto de 1. Com essa escolha dos pesos, prova-se que $F(\vw_t) - F^* \le 2L_f\norm{\vw_0 - \vw^*}_2^2/(t + 1)^2$, uma taxa $O(1/t^2)$ com o mesmo custo por iteração do ISTA (um gradiente e um soft-thresholding).
+
+\subsection{Problema sintético}
+
+O problema sintético tem $N = 50$ observações e $d = 10$ atributos, com entradas de $\mX$ sorteadas de uma normal padrão (semente 7), $\vw_{\text{true}} = (3;\ -2;\ 1{,}5;\ 0;\ \ldots;\ 0)$ e $\vy = \mX\vw_{\text{true}} + \bm{\varepsilon}$, com ruído gaussiano de desvio $0{,}5$. Foi usado $\lambda = 10$. A constante de suavidade é $L_f = \lambda_{\max}(\mX\T\mX) = 80{,}27$, o que dá passo $1/L_f = 0{,}01246$ e limiar $\lambda/L_f = 0{,}1246$. Os dois algoritmos partiram de $\vw_0 = \mathbf{0}$ e rodaram 500 iterações.
+
+O resultado está na Figura~\ref{fig:bonus}. O ISTA convergiu para
+\[
+\hat\vw_{\text{ISTA}} = (2{,}6496;\ -1{,}6083;\ 1{,}1362;\ 0;\ 0;\ 0;\ 0;\ 0;\ 0;\ 0),
+\]
+com as sete componentes ruidosas exatamente iguais a zero, ou seja, o suporte $\{1, 2, 3\}$ foi recuperado. A solução de mínimos quadrados não tem nenhuma componente nula (fica entre $-0{,}022$ e $0{,}088$ nessas posições), e os coeficientes não nulos do ISTA ficaram cerca de $0{,}3$ menores em módulo do que os dela, por causa do encolhimento do soft-thresholding.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{bonus_ista_fista}
+\caption{À esquerda, coeficientes verdadeiros, de mínimos quadrados e do ISTA. À direita, $F(\vw_t) - F^*$ para ISTA e FISTA, com as taxas $1/t$ e $1/t^2$ como referência.}
+\label{fig:bonus}
+\end{figure}
+
+O FISTA começa na frente, mas o ISTA chega antes à precisão de máquina e a curva do FISTA oscila, como em outros métodos com momento. Aqui $N = 50 > d = 10$ e $\mX\T\mX$ é definida positiva, e nesse caso o próprio ISTA já converge linearmente.

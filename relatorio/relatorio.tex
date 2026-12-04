@@ -1,0 +1,133 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+\fi
+\usepackage[brazil]{babel}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{bm}
+\usepackage{icomma}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\graphicspath{{figuras/}}
+\setlength{\parskip}{0.3em}
+\setlength{\emergencystretch}{3em}
+\setlist{nosep,leftmargin=*}
+\numberwithin{equation}{section}
+
+\newcommand{\vx}{\mathbf{x}}
+\newcommand{\vy}{\mathbf{y}}
+\newcommand{\vw}{\mathbf{w}}
+\newcommand{\ve}{\mathbf{e}}
+\newcommand{\vu}{\mathbf{u}}
+\newcommand{\vv}{\mathbf{v}}
+\newcommand{\vn}{\mathbf{n}}
+\newcommand{\vr}{\mathbf{r}}
+\newcommand{\vg}{\mathbf{g}}
+\newcommand{\vm}{\mathbf{m}}
+\newcommand{\vq}{\mathbf{q}}
+\newcommand{\vz}{\mathbf{z}}
+\newcommand{\vb}{\bm{\beta}}
+\newcommand{\mX}{\mathbf{X}}
+\newcommand{\mA}{\mathbf{A}}
+\newcommand{\mS}{\mathbf{S}}
+\newcommand{\mH}{\mathbf{H}}
+\newcommand{\mI}{\mathbf{I}}
+\newcommand{\mQ}{\mathbf{Q}}
+\newcommand{\mU}{\mathbf{U}}
+\newcommand{\mV}{\mathbf{V}}
+\newcommand{\mD}{\mathbf{D}}
+\newcommand{\mO}{\mathbf{O}}
+\newcommand{\mP}{\mathbf{P}}
+\newcommand{\mJ}{\mathbf{J}}
+\newcommand{\mM}{\mathbf{M}}
+\newcommand{\mSigma}{\bm{\Sigma}}
+\newcommand{\mLambda}{\bm{\Lambda}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cB}{\mathcal{B}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\T}{^{T}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\newcommand{\xnovo}{\vx_{\text{novo}}}
+\DeclareMathOperator{\rk}{rk}
+\DeclareMathOperator{\Col}{Col}
+\DeclareMathOperator{\diag}{diag}
+\DeclareMathOperator{\sign}{sign}
+\DeclareMathOperator{\prox}{prox}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator*{\argmin}{arg\,min}
+
+\newcommand{\integrante}[2]{#1 & #2 \\}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{1cm}
+  {\large Universidade Estadual de Campinas\par}
+  {\large Instituto de Computação\par}
+  \vspace{2.5cm}
+  {\LARGE\bfseries Projeto Final\par}
+  \vspace{0.4cm}
+  {\Large Álgebra Linear e Otimização para Machine Learning\par}
+  \vspace{0.6cm}
+  {\large Fundamentos algébricos, geometria de perda, análise espectral e dinâmica de otimização\par}
+  \vspace{3cm}
+  \begin{tabular}{ll}
+    \toprule
+    \textbf{Integrante} & \textbf{RA} \\
+    \midrule
+    \integrante{Gustavo Oliveira de Sousa}{247149}
+    \integrante{Higor Rodrigues Paixão}{274228}
+    \bottomrule
+  \end{tabular}
+  \vfill
+  {\large Professor: Marcos M. Raimundo\par}
+  \vspace{0.3cm}
+  {\large Campinas, novembro de 2026\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\input{secoes/questao1}
+\input{secoes/questao2}
+\input{secoes/questao3}
+\input{secoes/questao4}
+\input{secoes/questao5}
+\input{secoes/questao6}
+\input{secoes/bonus}
+
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{Referências}
+
+\bibitem{mml} M. P. Deisenroth, A. A. Faisal e C. S. Ong. \textit{Mathematics for Machine Learning}. Cambridge University Press, 2020. Disponível em \url{https://mml-book.com}.
+
+\bibitem{boyd} S. Boyd e L. Vandenberghe. \textit{Convex Optimization}. Cambridge University Press, 2004.
+
+\bibitem{wright} S. J. Wright e B. Recht. \textit{Optimization for Data Analysis}. Cambridge University Press, 2022.
+
+\bibitem{vmls} S. Boyd e L. Vandenberghe. \textit{Introduction to Applied Linear Algebra: Vectors, Matrices, and Least Squares}. Cambridge University Press, 2018.
+
+\bibitem{aulas} M. M. Raimundo. \textit{Álgebra Linear e Otimização para Machine Learning}, notas de aula 1 a 14. Instituto de Computação, UNICAMP, 2026. Disponível em \url{https://ic.unicamp.br/mraimundo/teaching/optimization-linear-algebra/}.
+
+\end{thebibliography}
+
+\end{document}

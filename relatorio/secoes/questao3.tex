@@ -1,0 +1,169 @@
+\section{Questão 3: projeção ortogonal, teorema espectral e SVD}
+
+Nesta questão
+\[
+\cA = \begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix}, \qquad \vy_\cA = \begin{bmatrix} 4 \\ 1 \\ 1 \end{bmatrix}.
+\]
+
+\subsection{Parte A: projeção ortogonal e complemento ortogonal}
+
+Um vetor de $\Col(\cA)$ tem a forma $\cA\vw = w_1[1 \;\; 0 \;\; 1]\T + w_2[1 \;\; 1 \;\; 0]\T = [w_1 + w_2 \;\;\; w_2 \;\;\; w_1]\T$. Chamando suas coordenadas de $(z_1, z_2, z_3)$, vale sempre $z_1 = z_2 + z_3$, ou seja,
+\[
+\vz \in \Col(\cA) \iff z_1 - z_2 - z_3 = 0 \iff \vn\T\vz = 0, \qquad \vn = [1 \;\; -1 \;\; -1]\T.
+\]
+A volta também vale, porque se $z_1 = z_2 + z_3$ basta tomar $w_1 = z_3$ e $w_2 = z_2$. Para o alvo, $\vn\T\vy_\cA = 4 - 1 - 1 = 2 \ne 0$, logo $\vy_\cA \notin \Col(\cA)$ e o sistema $\cA\vw = \vy_\cA$ não tem solução exata.
+
+Calculando os produtos,
+\[
+\cA\T\cA = \begin{bmatrix} 1 & 0 & 1 \\ 1 & 1 & 0 \end{bmatrix}\begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix} = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix},
+\qquad
+\cA\T\vy_\cA = \begin{bmatrix} 4 + 0 + 1 \\ 4 + 1 + 0 \end{bmatrix} = \begin{bmatrix} 5 \\ 5 \end{bmatrix},
+\]
+e as equações normais ficam
+\[
+\begin{cases} 2\hat w_1 + \hat w_2 = 5, \\ \hat w_1 + 2\hat w_2 = 5. \end{cases}
+\]
+Subtraindo a segunda da primeira, $\hat w_1 - \hat w_2 = 0$, logo $\hat w_1 = \hat w_2$. Substituindo na primeira, $3\hat w_1 = 5$, e portanto
+\[
+\hat\vw = \begin{bmatrix} 5/3 \\ 5/3 \end{bmatrix}, \qquad
+\hat\vy = \cA\hat\vw = \begin{bmatrix} 10/3 \\ 5/3 \\ 5/3 \end{bmatrix}.
+\]
+
+O resíduo é
+\[
+\hat\ve = \vy_\cA - \hat\vy = \begin{bmatrix} 4 - 10/3 \\ 1 - 5/3 \\ 1 - 5/3 \end{bmatrix} = \begin{bmatrix} 2/3 \\ -2/3 \\ -2/3 \end{bmatrix} = \tfrac{2}{3}\,\vn,
+\]
+e
+\[
+\cA\T\hat\ve = \begin{bmatrix} 1 & 0 & 1 \\ 1 & 1 & 0 \end{bmatrix}\begin{bmatrix} 2/3 \\ -2/3 \\ -2/3 \end{bmatrix} = \begin{bmatrix} 2/3 - 2/3 \\ 2/3 - 2/3 \end{bmatrix} = \begin{bmatrix} 0 \\ 0 \end{bmatrix}.
+\]
+O resíduo é ortogonal às duas colunas de $\cA$, logo $\hat\ve \in \Col(\cA)^\perp$. Como $\dim\Col(\cA) = 2$ em $\R^3$, o complemento ortogonal tem dimensão 1 e é a reta gerada por $\vn$, o que bate com $\hat\ve = \tfrac{2}{3}\vn$.
+
+A decomposição de $\vy_\cA$ segundo $\R^3 = \Col(\cA) \oplus \Col(\cA)^\perp$ é
+\[
+\underbrace{\begin{bmatrix} 4 \\ 1 \\ 1 \end{bmatrix}}_{\vy_\cA}
+= \underbrace{\begin{bmatrix} 10/3 \\ 5/3 \\ 5/3 \end{bmatrix}}_{\hat\vy \,\in\, \Col(\cA)}
++ \underbrace{\begin{bmatrix} 2/3 \\ -2/3 \\ -2/3 \end{bmatrix}}_{\hat\ve \,\in\, \Col(\cA)^\perp}.
+\]
+
+\subsection{Parte B: teorema espectral e definitude positiva}
+
+O polinômio característico de $\mS = \cA\T\cA$ é
+\[
+\det(\mS - \lambda\mI) = \det\begin{bmatrix} 2 - \lambda & 1 \\ 1 & 2 - \lambda \end{bmatrix} = (2 - \lambda)^2 - 1 = \lambda^2 - 4\lambda + 3 = (\lambda - 3)(\lambda - 1),
+\]
+com raízes $\lambda_1 = 3$ e $\lambda_2 = 1$. Para $\lambda_1 = 3$, o sistema $(\mS - 3\mI)\vq = \mathbf{0}$ tem matriz $\left[\begin{smallmatrix} -1 & 1 \\ 1 & -1 \end{smallmatrix}\right]$, cujas soluções satisfazem $q_1 = q_2$. Para $\lambda_2 = 1$, a matriz é $\left[\begin{smallmatrix} 1 & 1 \\ 1 & 1 \end{smallmatrix}\right]$ e as soluções satisfazem $q_1 = -q_2$. Normalizando,
+\[
+\vq_1 = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 \\ 1 \end{bmatrix}, \qquad
+\vq_2 = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 \\ -1 \end{bmatrix}, \qquad
+\mQ = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}, \qquad
+\mLambda = \begin{bmatrix} 3 & 0 \\ 0 & 1 \end{bmatrix}.
+\]
+Os autovetores são ortogonais, $\vq_1\T\vq_2 = (1 - 1)/2 = 0$, e $\mQ\T\mQ = \tfrac{1}{2}\left[\begin{smallmatrix} 2 & 0 \\ 0 & 2 \end{smallmatrix}\right] = \mI$, como garante o teorema espectral real para matrizes simétricas (Aula~4). A decomposição espectral confere,
+\[
+\mQ\mLambda\mQ\T = \frac{1}{2}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}\begin{bmatrix} 3 & 0 \\ 0 & 1 \end{bmatrix}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}
+= \frac{1}{2}\begin{bmatrix} 3 & 1 \\ 3 & -1 \end{bmatrix}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}
+= \frac{1}{2}\begin{bmatrix} 4 & 2 \\ 2 & 4 \end{bmatrix} = \mS.
+\]
+
+\paragraph{$\mS$ é definida positiva.}
+Pela forma quadrática, para $\vw = [w_1 \;\; w_2]\T$,
+\[
+\vw\T\mS\vw = 2w_1^2 + 2w_1w_2 + 2w_2^2 = w_1^2 + w_2^2 + (w_1 + w_2)^2.
+\]
+Os três termos são não negativos e a soma só é zero se $w_1 = w_2 = 0$, de modo que $\vw\T\mS\vw > 0$ para todo $\vw \ne \mathbf{0}$. Pelos autovalores, escrevendo $\tilde\vw = \mQ\T\vw$, temos $\vw\T\mS\vw = 3\tilde w_1^2 + \tilde w_2^2 > 0$ para $\tilde\vw \ne \mathbf{0}$, já que $\lambda_1, \lambda_2 > 0$.
+
+\paragraph{Números de condição.}
+Para $\mS$, $\kappa(\mS) = 3/1 = 3$. Os valores singulares de $\cA$ são as raízes dos autovalores de $\cA\T\cA$ (Parte C), $\sigma_1 = \sqrt{3}$ e $\sigma_2 = 1$, o que dá $\kappa(\cA) = \sqrt{3}$ e $\kappa(\cA)^2 = 3 = \kappa(\mS)$.
+
+A relação vale em geral. Seja $\mX \in \R^{N\times d}$ com posto coluna completo e SVD reduzida $\mX = \mU\mSigma\mV\T$, com $\mU\T\mU = \mI$. Então
+\[
+\mX\T\mX = \mV\mSigma\mU\T\mU\mSigma\mV\T = \mV\mSigma^2\mV\T,
+\]
+que é uma decomposição espectral de $\mX\T\mX$ (pois $\mV$ é ortogonal e $\mSigma^2$ é diagonal). Logo os autovalores de $\mX\T\mX$ são $\sigma_i^2$ e
+\[
+\kappa(\mX\T\mX) = \frac{\lambda_{\max}}{\lambda_{\min}} = \frac{\sigma_{\max}^2}{\sigma_{\min}^2} = \left(\frac{\sigma_{\max}}{\sigma_{\min}}\right)^2 = \kappa(\mX)^2.
+\]
+
+Na prática, formar $\mX\T\mX$ eleva o mau condicionamento ao quadrado. Com $\kappa(\mX) = 10^6$, por exemplo, as equações normais podem perder cerca de 12 dos 16 dígitos da precisão dupla, enquanto a QR e a SVD, que trabalham direto com $\mX$, perdem cerca de 6 (Boyd e Vandenberghe~\cite{vmls}).
+
+\subsection{Parte C: decomposição em valores singulares}
+
+Os valores singulares são as raízes dos autovalores de $\cA\T\cA$: $\sigma_1 = \sqrt{3}$ e $\sigma_2 = 1$. Os vetores singulares à direita são os autovetores já calculados, $\mV = [\vv_1 \;\; \vv_2] = \mQ$. Os vetores à esquerda vêm da ação normalizada de $\cA$:
+\[
+\vu_1 = \frac{1}{\sigma_1}\cA\vv_1 = \frac{1}{\sqrt{3}}\cdot\frac{1}{\sqrt{2}}\begin{bmatrix} 2 \\ 1 \\ 1 \end{bmatrix} = \frac{1}{\sqrt{6}}\begin{bmatrix} 2 \\ 1 \\ 1 \end{bmatrix},
+\qquad
+\vu_2 = \frac{1}{\sigma_2}\cA\vv_2 = \frac{1}{\sqrt{2}}\begin{bmatrix} 0 \\ -1 \\ 1 \end{bmatrix}.
+\]
+Os dois têm norma 1 e $\vu_1\T\vu_2 = (0 - 1 + 1)/\sqrt{12} = 0$. A SVD reduzida fica
+\[
+\cA = \mU\mSigma\mV\T, \qquad
+\mU = \begin{bmatrix} 2/\sqrt{6} & 0 \\ 1/\sqrt{6} & -1/\sqrt{2} \\ 1/\sqrt{6} & 1/\sqrt{2} \end{bmatrix}, \quad
+\mSigma = \begin{bmatrix} \sqrt{3} & 0 \\ 0 & 1 \end{bmatrix}, \quad
+\mV = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}.
+\]
+
+\paragraph{Expansão em matrizes de posto 1.}
+Substituindo os vetores,
+\[
+\sigma_1\vu_1\vv_1\T = \sqrt{3}\cdot\frac{1}{\sqrt{6}\sqrt{2}}\begin{bmatrix} 2 \\ 1 \\ 1 \end{bmatrix}\begin{bmatrix} 1 & 1 \end{bmatrix} = \frac{1}{2}\begin{bmatrix} 2 & 2 \\ 1 & 1 \\ 1 & 1 \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 1/2 & 1/2 \\ 1/2 & 1/2 \end{bmatrix},
+\]
+\[
+\sigma_2\vu_2\vv_2\T = 1\cdot\frac{1}{\sqrt{2}\sqrt{2}}\begin{bmatrix} 0 \\ -1 \\ 1 \end{bmatrix}\begin{bmatrix} 1 & -1 \end{bmatrix} = \begin{bmatrix} 0 & 0 \\ -1/2 & 1/2 \\ 1/2 & -1/2 \end{bmatrix},
+\]
+e a soma é
+\[
+\sigma_1\vu_1\vv_1\T + \sigma_2\vu_2\vv_2\T = \begin{bmatrix} 1 + 0 & 1 + 0 \\ 1/2 - 1/2 & 1/2 + 1/2 \\ 1/2 + 1/2 & 1/2 - 1/2 \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 0 & 1 \\ 1 & 0 \end{bmatrix} = \cA.
+\]
+Na primeira parcela, $\sqrt{3}/\sqrt{12} = 1/2$.
+
+Geometricamente (Figura~\ref{fig:q3_svd}), $\cA$ leva o círculo unitário de $\R^2$ numa elipse dentro do plano $\Col(\cA)$, com semieixos $\sigma_1 = \sqrt{3}$ na direção $\vu_1$ e $\sigma_2 = 1$ na direção $\vu_2$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{q3_svd_circle}
+\caption{Ação de $\cA$ sobre o círculo unitário. À direita, a imagem está escrita nas coordenadas da base $\{\vu_1, \vu_2\}$ de $\Col(\cA)$.}
+\label{fig:q3_svd}
+\end{figure}
+
+\paragraph{Pseudoinversa de Moore-Penrose.}
+A pseudoinversa sai da mesma SVD, $\cA^+ = \mV\mSigma^{-1}\mU\T = \sum_i\sigma_i^{-1}\vv_i\vu_i\T$. Somando as duas parcelas,
+\begin{align*}
+\cA^+ &= \frac{1}{\sqrt{3}\,\sqrt{2}\,\sqrt{6}}\begin{bmatrix} 1 \\ 1 \end{bmatrix}\begin{bmatrix} 2 & 1 & 1 \end{bmatrix} + \frac{1}{2}\begin{bmatrix} 1 \\ -1 \end{bmatrix}\begin{bmatrix} 0 & -1 & 1 \end{bmatrix} \\
+&= \frac{1}{6}\begin{bmatrix} 2 & 1 & 1 \\ 2 & 1 & 1 \end{bmatrix} + \frac{1}{2}\begin{bmatrix} 0 & -1 & 1 \\ 0 & 1 & -1 \end{bmatrix}
+= \frac{1}{3}\begin{bmatrix} 1 & -1 & 2 \\ 1 & 2 & -1 \end{bmatrix}.
+\end{align*}
+Como $\cA$ tem posto coluna completo, isso é o mesmo que $(\cA\T\cA)^{-1}\cA\T$, e de fato $\cA^+\vy_\cA = (5/3;\ 5/3) = \hat\vw$.
+
+\subsection{Parte D: baixo posto, Eckart-Young-Mirsky e decomposição polar}
+
+A melhor aproximação de posto 1 é a primeira parcela da expansão:
+\[
+\hat\cA^{(1)} = \sigma_1\vu_1\vv_1\T = \begin{bmatrix} 1 & 1 \\ 0{,}5 & 0{,}5 \\ 0{,}5 & 0{,}5 \end{bmatrix}.
+\]
+O teorema de Eckart-Young-Mirsky (Aula~5) diz que, entre todas as matrizes de posto no máximo $k$, a SVD truncada $\hat\cA^{(k)} = \sum_{i \le k}\sigma_i\vu_i\vv_i\T$ é a que minimiza $\norm{\cA - \mathbf{B}}_2$, e o erro mínimo vale $\sigma_{k+1}$. Aqui $k = 1$, e o erro esperado é $\sigma_2 = 1$. Para confirmar, a matriz de erro é a parcela que ficou de fora,
+\[
+\mathbf{E} = \cA - \hat\cA^{(1)} = \sigma_2\vu_2\vv_2\T = \begin{bmatrix} 0 & 0 \\ -1/2 & 1/2 \\ 1/2 & -1/2 \end{bmatrix},
+\]
+e sua norma espectral é a raiz do maior autovalor de
+\[
+\mathbf{E}\T\mathbf{E} = \begin{bmatrix} 0 & -1/2 & 1/2 \\ 0 & 1/2 & -1/2 \end{bmatrix}\begin{bmatrix} 0 & 0 \\ -1/2 & 1/2 \\ 1/2 & -1/2 \end{bmatrix} = \frac{1}{2}\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}.
+\]
+Os autovalores dessa matriz são $1$ (autovetor $\vv_2$) e $0$ (autovetor $\vv_1$), logo $\norm{\cA - \hat\cA^{(1)}}_2 = \sqrt{1} = 1 = \sigma_2$.
+
+\paragraph{Decomposição polar.}
+Com $\mO = \mU\mV\T$ e $\mP = \mV\mSigma\mV\T$,
+\[
+\mO = \vu_1\vv_1\T + \vu_2\vv_2\T
+= \frac{1}{\sqrt{12}}\begin{bmatrix} 2 & 2 \\ 1 & 1 \\ 1 & 1 \end{bmatrix} + \frac{1}{2}\begin{bmatrix} 0 & 0 \\ -1 & 1 \\ 1 & -1 \end{bmatrix}
+= \begin{bmatrix} \frac{\sqrt{3}}{3} & \frac{\sqrt{3}}{3} \\[2pt] \frac{\sqrt{3}}{6} - \frac{1}{2} & \frac{\sqrt{3}}{6} + \frac{1}{2} \\[2pt] \frac{\sqrt{3}}{6} + \frac{1}{2} & \frac{\sqrt{3}}{6} - \frac{1}{2} \end{bmatrix}
+\approx \begin{bmatrix} 0{,}5774 & 0{,}5774 \\ -0{,}2113 & 0{,}7887 \\ 0{,}7887 & -0{,}2113 \end{bmatrix},
+\]
+\[
+\mP = \sqrt{3}\,\vv_1\vv_1\T + \vv_2\vv_2\T = \frac{\sqrt{3}}{2}\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix} + \frac{1}{2}\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix} = \frac{1}{2}\begin{bmatrix} \sqrt{3} + 1 & \sqrt{3} - 1 \\ \sqrt{3} - 1 & \sqrt{3} + 1 \end{bmatrix} \approx \begin{bmatrix} 1{,}3660 & 0{,}3660 \\ 0{,}3660 & 1{,}3660 \end{bmatrix}.
+\]
+O produto reconstrói $\cA$, porque $\mO\mP = \mU\mV\T\mV\mSigma\mV\T = \mU\mSigma\mV\T = \cA$. As colunas de $\mO$ são ortonormais, pois $\mO\T\mO = \mV\mU\T\mU\mV\T = \mI$, e $\mP$ é simétrica com autovalores $\sqrt{3}$ e $1$, portanto definida positiva (em geral, semidefinida).
+
+A matriz $\mP$ é uma deformação pura, que estica $\R^2$ por $\sqrt{3}$ na direção $\vv_1$ e mantém o tamanho na direção $\vv_2$. A matriz $\mO$ é uma isometria, como uma rotação ou reflexão, que leva $\R^2$ para o plano $\Col(\cA) \subset \R^3$ sem mudar comprimentos e ângulos.
+
+O script \texttt{questao3.py} confirma esses resultados, com $\norm{\cA\T\hat\ve}_\infty < 10^{-14}$, os mesmos valores singulares de \texttt{np.linalg.svd} e $\norm{\cA - \hat\cA^{(1)}}_2 = \sigma_2$.

@@ -1,0 +1,92 @@
+\section{Questão 1: normas, métricas, escala e o algoritmo \texorpdfstring{$k$}{k}-NN}
+
+\subsection{Parte A: normas, métricas e impacto de escala}
+
+As três distâncias dependem só da diferença $\vx_i - \xnovo$, com $\xnovo = [6{,}0 \;\; 20{,}0]\T$,
+\begin{align*}
+\vx_1 - \xnovo &= [5 - 6 \;\;\; 30 - 20]\T = [-1 \;\;\; 10]\T, &
+\vx_2 - \xnovo &= [1 \;\;\; 18]\T, &
+\vx_3 - \xnovo &= [3 \;\;\; 20]\T, \\
+\vx_4 - \xnovo &= [-2{,}5 \;\;\; -1]\T, &
+\vx_5 - \xnovo &= [2 \;\;\; -5]\T, &
+\vx_6 - \xnovo &= [-4 \;\;\; 15]\T.
+\end{align*}
+Para a amostra 1, por exemplo, $d_1 = |-1| + |10| = 11$, $d_2 = \sqrt{1 + 100} = \sqrt{101}$ e $d_\infty = \max(1, 10) = 10$, e as demais estão na Tabela~\ref{tab:q1_dist}.
+
+\begin{table}[H]
+\centering
+\caption{Distâncias de cada amostra até $\xnovo$ e posição no ranking de proximidade induzido por cada norma (1 = mais próxima).}
+\label{tab:q1_dist}
+\begin{tabular}{ccccccc}
+\toprule
+Amostra & $d_1$ & Ranking $L_1$ & $d_2$ & Ranking $L_2$ & $d_\infty$ & Ranking $L_\infty$ \\
+\midrule
+1 & $11$   & 3   & $\sqrt{101} \approx 10{,}0499$ & 3 & $10$  & 3 \\
+2 & $19$   & 4/5 & $\sqrt{325} \approx 18{,}0278$ & 5 & $18$  & 5 \\
+3 & $23$   & 6   & $\sqrt{409} \approx 20{,}2237$ & 6 & $20$  & 6 \\
+4 & $3{,}5$ & 1  & $\sqrt{7{,}25} \approx 2{,}6926$ & 1 & $2{,}5$ & 1 \\
+5 & $7$    & 2   & $\sqrt{29} \approx 5{,}3852$   & 2 & $5$   & 2 \\
+6 & $19$   & 4/5 & $\sqrt{241} \approx 15{,}5242$ & 4 & $15$  & 4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As três normas concordam nas três primeiras posições (amostras 4, 5 e 1) e na última (amostra 3). Na $L_1$ as amostras 2 e 6 empatam ($1 + 18 = 4 + 15$), e nas outras duas a amostra 6 fica à frente porque a maior diferença dela é menor (15 contra 18).
+
+\paragraph{Efeito da escala dos atributos.}
+A escala afeta bastante as distâncias, porque a área varia de 2 a 9 e a idade de 15 a 40. Na amostra 1, por exemplo, $d_2^2 = 1 + 100$, e 100 dessas 101 unidades vêm da idade.
+
+Na escala padronizada $z_j = (x_j - \mu_j)/s_j$, com $s_1 = 2{,}48$ para a área e $s_2 = 9{,}43$ para a idade, um círculo de raio $r$ dos dados brutos vira uma elipse com semieixos $r/s_1$ na área e $r/s_2$ na idade, quase quatro vezes mais larga na área. Ou seja, a bola aceita imóveis de área bem diferente, desde que a idade seja parecida (Figura~\ref{fig:q1_escala}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{q1_scale_balls}
+\caption{Bola $L_2$ que contém os três vizinhos mais próximos de $\xnovo$ (estrela), nos dados brutos e nos padronizados. Azul: classe 0; laranja: classe 1.}
+\label{fig:q1_escala}
+\end{figure}
+
+Isso atrapalha o $k$-NN, porque estar próximo passa a significar ter idade parecida, mesmo que o preço dependa mais da área. Com os dados padronizados, a amostra 5 (classe 1) passa à frente da amostra 4 e o 1-NN muda a previsão de 0 para 1. O 3-NN não muda, porque os vizinhos continuam sendo 4, 5 e 1.
+
+\paragraph{MinMax e Mahalanobis.}
+A padronização MinMax, $x'_j = (x_j - \min_j)/(\max_j - \min_j)$, dá o mesmo ranking do z-score ($5, 4, 1, 2, 6, 3$).
+
+A distância de Mahalanobis, $d_M = \sqrt{(\vx - \xnovo)\T\mS^{-1}(\vx - \xnovo)}$, com $\mS$ a covariância dos dados, também leva em conta a correlação entre os atributos. Com ela a amostra 4 volta ao primeiro lugar, por pouco ($0{,}921$ contra $0{,}928$), e o 1-NN volta à classe 0. Como área e idade têm correlação positiva, a amostra 4, que difere do ponto nos dois atributos no mesmo sentido, conta como menos atípica que a 5. Para este ponto, portanto, a previsão do 1-NN depende da métrica.
+
+\paragraph{A dissimilaridade do cosseno não é uma métrica.}
+Para o contraexemplo foram usados três vetores unitários em $\R^2$, nos ângulos $0^\circ$, $60^\circ$ e $120^\circ$,
+\[
+\vu = \begin{bmatrix} 1 \\ 0 \end{bmatrix}, \qquad
+\vv = \begin{bmatrix} 1/2 \\ \sqrt{3}/2 \end{bmatrix}, \qquad
+\vw = \begin{bmatrix} -1/2 \\ \sqrt{3}/2 \end{bmatrix}.
+\]
+Como todos têm norma 1, $d_{\cos}$ se reduz a $1 - \langle \cdot, \cdot \rangle$. Os produtos internos são
+\[
+\langle \vu, \vv \rangle = \tfrac{1}{2}, \qquad
+\langle \vv, \vw \rangle = -\tfrac{1}{4} + \tfrac{3}{4} = \tfrac{1}{2}, \qquad
+\langle \vu, \vw \rangle = -\tfrac{1}{2},
+\]
+e portanto
+\[
+d_{\cos}(\vu, \vv) = \tfrac{1}{2}, \qquad d_{\cos}(\vv, \vw) = \tfrac{1}{2}, \qquad d_{\cos}(\vu, \vw) = 1 + \tfrac{1}{2} = \tfrac{3}{2}.
+\]
+Logo $d_{\cos}(\vu, \vw) = 3/2 > 1 = d_{\cos}(\vu, \vv) + d_{\cos}(\vv, \vw)$, e a desigualdade triangular falha.
+
+\subsection{Parte B: o algoritmo \texorpdfstring{$k$}{k}-NN e a hipótese de suavidade}
+
+Pela Tabela~\ref{tab:q1_dist}, a ordem de proximidade na $L_2$ é $4, 5, 1, 6, 2, 3$. Com $k = 1$, o único vizinho é a amostra 4, que tem $c_4 = 0$, logo $\hat{c}_{\text{novo}} = 0$. Com $k = 3$, os vizinhos são as amostras 4, 5 e 1, com classes $0$, $1$ e $0$; o voto fica 2 a 1 para a classe 0 e novamente $\hat{c}_{\text{novo}} = 0$. Para a regressão com $k = 3$, a previsão é a média dos preços desses mesmos vizinhos:
+\[
+\hat{y}_{\text{novo}} = \frac{y_4 + y_5 + y_1}{3} = \frac{1{,}9 + 4{,}5 + 2{,}5}{3} = \frac{8{,}9}{3} \approx 2{,}9667.
+\]
+
+\paragraph{Os extremos $k = 1$ e $k = N$.}
+O $k$-NN se apoia na hipótese de suavidade, de que pontos próximos têm valores de $f$ parecidos. Para a regressão, supondo $y_i = f(\vx_i) + \varepsilon_i$ com ruído de média zero e variância $\sigma^2$, o erro esperado da previsão se decompõe como
+\[
+\E\big[(y - \hat{f}_k(\vx))^2\big] = \sigma^2 + \Big[f(\vx) - \frac{1}{k}\sum_{\ell = 1}^{k} f(\vx_{(\ell)})\Big]^2 + \frac{\sigma^2}{k},
+\]
+em que $\vx_{(\ell)}$ é o $\ell$-ésimo vizinho. O segundo termo é o viés ao quadrado e o terceiro a variância. Com $k$ pequeno os vizinhos estão perto de $\vx$ e o viés é pequeno, mas a variância é grande, e aumentando $k$ acontece o contrário.
+
+Com $k = 1$ o espaço fica dividido nas células de Voronoi das seis amostras, e a fronteira de decisão é a mais irregular possível. O erro de treino é zero, e mudar o rótulo de uma amostra muda a previsão em toda a sua célula, ou seja, variância alta e viés baixo.
+
+Com $k = N = 6$ todas as amostras são vizinhas de qualquer ponto. A classificação vira a classe majoritária (0) e a regressão vira a média global $\bar{y} = 18{,}1/6 \approx 3{,}0167$, constantes em todo o espaço, sem fronteira. É o outro extremo, com variância mínima e viés máximo. Para $\xnovo$ as previsões de preço são $1{,}9$ ($k = 1$), $2{,}9667$ ($k = 3$) e $3{,}0167$ ($k = 6$).
+
+O script \texttt{questao1.py} calcula as três distâncias de uma vez, de forma vetorizada, e confirma as previsões do $k$-NN.
